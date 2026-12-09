@@ -43,9 +43,9 @@ export const palette = {
 } as const;
 
 export const metrics = {
-  radiusCard: 10,
-  radiusControl: 7,
-  radiusSmall: 5,
-  radiusBanner: 10,
+  radiusCard: 8,
+  radiusControl: 8,
+  radiusSmall: 8,
+  radiusBanner: 8,
   shadowControl: "0 1px 2px rgba(16, 24, 40, 0.05)",
 } as const;

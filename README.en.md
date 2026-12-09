@@ -28,7 +28,9 @@
 
 ## About FuxWX
 
-FuxWX is a Windows app that cleans up duplicate files. WeChat often saves the same image or document more than once. FuxWX finds these copies. You check each group, choose the copy to keep, and then confirm the cleanup. Files are processed only on your computer and are never uploaded.
+FuxWX is a Windows app that cleans up duplicate files. WeChat often saves the same image or document more than once. FuxWX finds these copies. You check each group, choose the copy to keep, and then clean up the duplicates. Files are processed only on your computer and are never uploaded.
+
+The screenshots and instructions below describe the current development build. These interaction changes are not yet on the stable download page.
 
 The app interface is in Simplified Chinese. This guide gives each button's Chinese label with an English description.
 
@@ -36,8 +38,8 @@ The app interface is in Simplified Chinese. This guide gives each button's Chine
 
 - **Find duplicate files.** Scan a folder you choose and compare files by their complete contents. Files that have the same size but different contents are not treated as duplicates.
 - **Check each group.** Each group lists the file names, locations, and sizes. Click a file name to see its details. Images can be previewed directly.
-- **Choose the copy to keep.** After you click 选择重复项 (Select duplicates), FuxWX keeps the copy with the shortest path in each group. Click 保留这份 (Keep this copy) to keep a different file instead. At least one file always stays in each group.
-- **Clean up safely.** Files go to the Recycle Bin by default, so you can restore them. Permanent deletion must be chosen and confirmed separately.
+- **Choose the copy to keep.** Click 每组保留一份 (Keep one per group) to select copies in the current view while preserving your existing choices. Click 保留这份 (Keep this copy) to choose a different keeper. At least one file stays in each group.
+- **Clean up safely.** Files go to the Recycle Bin by default, after a five-second undo window. You can then restore them from the system Recycle Bin. Permanent deletion must be chosen and confirmed separately.
 - **Stop at any time.** Scanning and cleanup run in the background, and the window stays responsive. When you stop a task, FuxWX reports how many files were processed, failed, and left untouched.
 - **Filter the results.** Filter duplicates by name or path, or open a file's location.
 - **Check for a new version.** Click 检查更新 (Check for updates) at the bottom to look for a new stable release.
@@ -60,17 +62,18 @@ To uninstall FuxWX, open Settings, select Apps, select Installed apps, and then 
 
 1. Open FuxWX. Click 选择文件夹 (Choose folder) and select the WeChat folder to check. You can also paste a folder path.
 2. Click 开始扫描 (Start scan).
-3. Check the results and click 选择重复项 (Select duplicates).
-4. Choose 移到回收站 (Move to Recycle Bin) or 彻底删除 (Delete permanently), and then click the cleanup button.
-5. Check the number and size of the files in the confirmation window, and then confirm.
+3. Check the results and click 每组保留一份 (Keep one per group). In a filtered view, click 选择当前范围的副本 (Select copies in this view).
+4. Check the selected count and size, then click 移到回收站 (Move to Recycle Bin). Click 撤销回收 (Undo) within five seconds to cancel.
+5. For permanent deletion, open 清理方式 (Cleanup method), choose 彻底删除… (Delete permanently), then execute and confirm.
 
 ## Optional tasks
 
 - **Keep a different file.** Click 保留这份 (Keep this copy) on the file you want to keep. The other files in that group are selected for cleanup.
-- **Clear the selection.** Click 清空选择 (Clear selection), or clear the check boxes one by one.
+- **Undo selection.** Click 撤销选择 (Undo selection), or clear individual check boxes. Press `Ctrl+K` to run 清空全部选择 (Clear all selections).
+- **Use the keyboard.** `Ctrl+K` opens searchable commands, `Ctrl+F` searches files, `Ctrl+O` chooses a folder, `F5` scans, and `Ctrl+Shift+A` selects visible copies. Outside text inputs, `Ctrl+Z` undoes selection or cancels a pending recycle operation.
 - **See file details.** Click a file name to see its size, modified time, and location on the right. Click 打开文件位置 (Open file location) to show it in File Explorer.
 - **Stop a task.** While scanning or cleaning up, click 停止任务 (Stop task) at the bottom. Completed actions are not undone.
-- **See failed items.** After a cleanup, click 查看详情 (View details) to see which files were not processed and why.
+- **See failed items.** After cleanup, click 查看失败原因 (View failure reasons) and scroll through the complete list. Failed and unprocessed files stay selected.
 - **Check for updates.** Click 检查更新 (Check for updates) at the bottom. If a new version is available, click 查看新版本 (View new version) to open its download page. FuxWX does not download or install updates by itself.
 
 ## Notes

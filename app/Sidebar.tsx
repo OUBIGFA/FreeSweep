@@ -1,4 +1,5 @@
 import { Scroll, Text, View, windowSize } from "nsh";
+import type { InputRef } from "nsh";
 import { Button, Input } from "nsh/base";
 import type { ViewFilter } from "./types";
 import { Icon, metrics, NavItem, palette, size } from "./ui";
@@ -22,6 +23,7 @@ type SidebarProps = {
   scannedCount: number | null;
   groupCount: number;
   reclaimableBytes: number;
+  onSearchRef: (ref: InputRef) => void;
 };
 
 function SectionLabel(p: { title: string }) {
@@ -79,6 +81,8 @@ export function Sidebar(p: SidebarProps) {
           <Icon name="search" size={14} color={palette.inkMuted} />
           <Input
             testID="filter"
+            ref={p.onSearchRef}
+            accessibilityLabel="筛选名称或路径，Ctrl+F"
             value={p.query}
             onChange={({ value }) => p.onQueryChange(value)}
             autoCorrect={false}
@@ -188,7 +192,7 @@ export function Sidebar(p: SidebarProps) {
           </View>
         ) : (
           <Text style={{ fontSize: 12, color: palette.inkMuted, lineHeight: 18 }}>
-            每组至少保留一份文件，清理前可核对并确认。
+            勾选待清理副本，每组至少保留一份
           </Text>
         )}
       </View>

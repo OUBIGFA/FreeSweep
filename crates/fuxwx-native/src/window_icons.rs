@@ -1,4 +1,4 @@
-//! nsh 0.7.0 leaves packaged windows on a single class icon. Select small/big
+//! nsh 0.8.1 still skips per-window icons for executables with resource icons. Select small/big
 //! resource frames explicitly on the UI thread, after open and display changes.
 use std::cell::RefCell;
 use windows::{

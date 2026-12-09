@@ -1,11 +1,15 @@
-import { cleanup, computed, List, mount, signal, Text, View } from "nsh";
+import { cleanup, computed, keymap, List, mount, signal, Text, View, windowSize } from "nsh";
+import type { InputRef } from "nsh";
 import { AlertDialog, Button, Checkbox, Input, TitleBar } from "nsh/base";
-import { Window } from "nsh/desktop";
+import { Window, titleBar } from "nsh/desktop";
 import { Cleaner } from "fuxwx-native";
 import { Footer } from "./Footer";
 import { Inspector } from "./Inspector";
 import { Sidebar, type SidebarCounts } from "./Sidebar";
-import type { Group, Row, Scan, SortKey, Status, ViewFilter } from "./types";
+import { Commands, type AppCommand } from "./Commands";
+import { FailureDetails } from "./FailureDetails";
+import { selectVisibleDuplicates } from "./selection";
+import type { Failure, Group, Row, Scan, SortKey, Status, ViewFilter } from "./types";
 import {
   ActionButton,
   Banner,
@@ -66,7 +70,17 @@ function App() {
     summary: null,
   });
   const waiting = signal(false);
-  const busy = computed(() => status().busy || waiting());
+  const pendingRecycle = signal<{ ids: number[]; deadline: number } | null>(null);
+  const remainingSeconds = signal(5);
+  const stopping = signal(false);
+  const commandsOpen = signal(false);
+  const cleanupOptions = signal(false);
+  const history = signal<Set<number>[]>([]);
+  const selectionNote = signal("");
+  const failures = signal<Failure[] | null>(null);
+  const lastCleanMode = signal<"recycle" | "permanent" | null>(null);
+  let searchRef: InputRef | undefined;
+  const busy = computed(() => status().busy || waiting() || pendingRecycle() !== null);
   const groups = computed(() => result()?.groups ?? []);
 
   const groupSelectedCounts = computed(() => {
@@ -205,12 +219,18 @@ function App() {
         if (disposed) return;
         result.set(scan);
         revision = next.revision;
-        selected.set(new Set());
-        focused.set(null);
-        if (scan && scan.groups.length > 0 && activeView() === "selected") {
-          activeView.set("all");
+        // Successful cleanup removes only confirmed successes. Keep failures and the current view.
+        const remaining = new Set(scan?.groups.flatMap(g => g.files.map(f => f.id)) ?? []);
+        selected.set(next.summary ? new Set([...selected()].filter(id => remaining.has(id))) : new Set());
+        if (!next.summary || !remaining.has(focused()?.id ?? -1)) focused.set(null);
+        if (!next.summary || selected().size === 0) {
+          mode.set("recycle");
+          cleanupOptions.set(false);
         }
+        history.set([]);
+        selectionNote.set("");
       }
+      if (!next.busy) stopping.set(false);
     } catch (e) {
       if (!disposed) message.set(String(e));
     } finally {
@@ -223,6 +243,7 @@ function App() {
   cleanup(() => {
     disposed = true;
     clearInterval(timer);
+    clearInterval(recycleTimer);
   });
   request<string | null>("default")
     .then((value) => {
@@ -263,12 +284,30 @@ function App() {
         message.set("请选择或输入需要扫描的文件夹");
         return;
       }
-      result.set(null);
       await request("scan", path().trim());
-      status.set({ ...status(), busy: true, phase: "正在读取文件夹", summary: null, error: null });
-      selected.set(new Set());
-      focused.set(null);
+      status.set({ ...status(), busy: true, phase: "正在读取文件夹", done: 0, total: 0, summary: null, error: null });
     });
+
+  function changeSelection(next: Set<number>, note: string) {
+    if (busy()) return;
+    if (next.size === selected().size && [...next].every(id => selected().has(id))) return;
+    history.set([...history().slice(-19), new Set(selected())]);
+    selected.set(next);
+    selectionNote.set(note);
+    message.set("");
+  }
+
+  function undoSelection() {
+    if (pendingRecycle()) {
+      pendingRecycle.set(null);
+      selectionNote.set("已撤销回收操作，文件未移动");
+      return;
+    }
+    if (busy() || !history().length) return;
+    selected.set(history()[history().length - 1]);
+    history.set(history().slice(0, -1));
+    selectionNote.set("已撤销选择变更");
+  }
 
   function toggle(row: Row) {
     if (busy()) return;
@@ -282,8 +321,7 @@ function App() {
       }
       next.add(row.id);
     }
-    selected.set(next);
-    message.set("");
+    changeSelection(next, "已更新选择");
   }
 
   function keep(row: Row) {
@@ -291,13 +329,11 @@ function App() {
     const group = groups().find((g) => g.hash === row.group)!;
     const next = new Set(selected());
     group.files.forEach((f) => (f.id === row.id ? next.delete(f.id) : next.add(f.id)));
-    selected.set(next);
-    message.set("");
+    changeSelection(next, "已更换保留文件");
   }
 
   function selectDuplicates() {
-    selected.set(new Set(groups().flatMap((g) => g.files.slice(1).map((f) => f.id))));
-    message.set("");
+    changeSelection(selectVisibleDuplicates(groups(), new Set(rows().map(row => row.id)), selected()), "已选择当前范围内的重复副本");
   }
 
   function cycleSort() {
@@ -322,7 +358,14 @@ function App() {
     }
   }
 
-  const clean = () =>
+  const clean = () => {
+    if (busy() || !selected().size) return;
+    if (mode() === "recycle") {
+      remainingSeconds.set(5);
+      pendingRecycle.set({ ids: [...selected()], deadline: Date.now() + 5000 });
+      selectionNote.set("");
+      return;
+    }
     run(async () => {
       const ids = [...selected()];
       if (!ids.length) return;
@@ -330,7 +373,7 @@ function App() {
       const label = chosen === "recycle" ? "移到回收站" : "彻底删除";
       const answer = await AlertDialog.show({
         title: `${label} ${ids.length} 个文件？`,
-        description: `共 ${size(selectedBytes())}\n${
+        description: `共 ${size(selectedBytes())}${hiddenSelected() ? ` · 含筛选外 ${hiddenSelected()} 个文件` : ""}\n${
           chosen === "recycle" ? "可以从系统回收站恢复，每组仍保留至少一份" : "此操作不经过回收站，删除后无法从回收站恢复"
         }`,
         actions: [
@@ -340,23 +383,36 @@ function App() {
       });
       if (answer.action !== "clean") return;
       await request("clean", { ids, mode: chosen });
+      lastCleanMode.set(chosen);
       status.set({ ...status(), busy: true, phase: "准备清理", summary: null, error: null });
     });
+  };
+
+  // The undo window precedes the filesystem operation; never claim that queued files were removed.
+  const recycleTimer = setInterval(() => {
+    const pending = pendingRecycle();
+    if (!pending || disposed) return;
+    remainingSeconds.set(Math.max(0, Math.ceil((pending.deadline - Date.now()) / 1000)));
+    if (Date.now() < pending.deadline) return;
+    pendingRecycle.set(null);
+    run(async () => {
+      await request("clean", { ids: pending.ids, mode: "recycle" });
+      lastCleanMode.set("recycle");
+      status.set({ ...status(), busy: true, phase: "正在移到回收站", done: 0, total: pending.ids.length, summary: null, error: null });
+    });
+  }, 100);
+
+  async function cancelTask() {
+    if (stopping() || !status().busy) return;
+    stopping.set(true);
+    try { await request("cancel"); }
+    catch (e) { stopping.set(false); message.set(String(e)); }
+  }
 
   async function showDetails() {
     try {
       const report = await request<{ failed: { path: string; reason: string }[] } | null>("report");
-      const failures = report?.failed ?? result()?.skipped ?? [];
-      await AlertDialog.show({
-        title: "处理详情",
-        description: failures.length
-          ? failures
-              .slice(0, 15)
-              .map((f) => `${displayPath(f.path)}\n${f.reason}`)
-              .join("\n\n") + (failures.length > 15 ? `\n另有 ${failures.length - 15} 项` : "")
-          : "没有失败项目",
-        actions: [{ id: "ok", label: "知道了" }],
-      });
+      failures.set([...(report?.failed ?? []), ...(result()?.skipped ?? [])]);
     } catch (e) {
       message.set(String(e));
     }
@@ -364,6 +420,38 @@ function App() {
 
   const hasFilters = () => Boolean(query().trim()) || activeView() !== "all";
   const currentMeta = () => viewMeta[activeView()];
+  const hiddenSelected = computed(() => {
+    const visible = new Set(rows().map(row => row.id));
+    return [...selected()].filter(id => !visible.has(id)).length;
+  });
+  const clearFilters = () => { query.set(""); activeView.set("all"); };
+  const focusSearch = () => {
+    sidebarOpen.set(true);
+    focused.set(null);
+    setTimeout(() => searchRef?.focus(), 0);
+  };
+  const commands = (): AppCommand[] => [
+    { id: "folder", label: "选择文件夹", shortcut: "mod+o", disabled: busy(), run: chooseFolder },
+    { id: "scan", label: "开始扫描", shortcut: "f5", disabled: busy() || !path().trim(), run: startScan },
+    { id: "search", label: "筛选名称或路径", shortcut: "mod+f", run: focusSearch },
+    { id: "select", label: "选择当前范围的重复副本", shortcut: "mod+shift+a", disabled: busy() || !rows().length, run: selectDuplicates },
+    { id: "undo", label: pendingRecycle() ? "撤销回收操作" : "撤销选择", shortcut: "mod+z", disabled: !pendingRecycle() && (busy() || !history().length), run: undoSelection },
+    { id: "clear", label: "清空全部选择", disabled: busy() || !selected().size, run: () => changeSelection(new Set(), "已清空全部选择") },
+    { id: "filters", label: "清除筛选", disabled: !hasFilters(), run: clearFilters },
+    { id: "clean", label: mode() === "recycle" ? "将所选文件移到回收站" : "彻底删除所选文件", disabled: busy() || !selected().size, run: clean },
+    { id: "stop", label: "停止当前任务", disabled: !status().busy || stopping(), run: cancelTask },
+    { id: "details", label: "收起文件详情", disabled: !focused(), run: () => focused.set(null) },
+  ];
+  keymap.bind("mod+k", () => commandsOpen.set(!commandsOpen()));
+  // Bind static keys without reading signals during component setup. Reading commands here
+  // would subscribe the component itself to polling state and recreate all local state.
+  for (const [id, shortcut] of [["folder", "mod+o"], ["scan", "f5"], ["search", "mod+f"], ["select", "mod+shift+a"], ["undo", "mod+z"]]) {
+    keymap.bind(shortcut, () => {
+      if (commandsOpen() || failures()) return;
+      const current = commands().find(item => item.id === id)!;
+      if (!current.disabled) current.run();
+    });
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.canvas }}>
@@ -374,6 +462,9 @@ function App() {
           backgroundColor: palette.chrome,
           borderBottomWidth: 1,
           borderBottomColor: palette.border,
+          // This bar spans the full window. Use the native reserved width directly;
+          // nsh's asynchronous measurement can lag one layout after a resize.
+          paddingRight: titleBar().right,
         }}
       >
         <View class="flex-1 flex-row items-center px-3 gap-2" style={{ minWidth: 0 }}>
@@ -388,8 +479,9 @@ function App() {
             <Text style={{ fontSize: 12.5, color: palette.borderControl }}>/</Text>
             <Text style={{ fontSize: 12.5, fontWeight: "500", color: palette.ink }}>{currentMeta().title}</Text>
           </View>
+          <ActionButton id="open-commands" label="操作 · Ctrl+K" size="sm" variant="ghost" onPress={() => commandsOpen.set(true)} />
           <View class="flex-1" />
-          {busy() ? (
+          {status().busy ? (
             <Text
               testID="titlebar-status"
               style={{
@@ -409,7 +501,7 @@ function App() {
 
       {/* Main split workspace: Sidebar + Content + Optional Inspector */}
       <View class="flex-row flex-1" style={{ minHeight: 0 }}>
-        {sidebarOpen() ? (
+        {sidebarOpen() && (!focused() || windowSize().width >= 1280) ? (
           <Sidebar
             query={query()}
             onQueryChange={(v) => query.set(v)}
@@ -419,6 +511,7 @@ function App() {
             scannedCount={result() ? result()!.scanned : null}
             groupCount={groups().length}
             reclaimableBytes={reclaimable()}
+            onSearchRef={(ref) => { searchRef = ref; }}
           />
         ) : null}
 
@@ -428,7 +521,7 @@ function App() {
             class="px-6 pt-5 pb-4 gap-3.5"
             style={{ borderBottomWidth: 1, borderBottomColor: palette.borderSubtle }}
           >
-            <View class="flex-row items-center justify-between gap-3">
+            <View class="gap-3">
               <View class="gap-0.5 flex-1" style={{ minWidth: 0 }}>
                 <Text style={{ fontSize: 18, fontWeight: "600", color: palette.ink, numberOfLines: 1 }}>{currentMeta().title}</Text>
                 <Text style={{ fontSize: 13, color: palette.inkMuted, fontVariant: ["tabular-nums"], numberOfLines: 1 }}>
@@ -441,12 +534,13 @@ function App() {
               {groups().length > 0 ? (
                 <View class="flex-row items-center gap-2" style={{ flexShrink: 0 }}>
                   <ActionButton id="sort-groups" label={sortLabels[sortKey()]} icon="sort" size="sm" onPress={cycleSort} disabled={busy()} />
-                  <ActionButton id="select-duplicates" label="选择重复项" size="sm" onPress={selectDuplicates} disabled={busy()} />
+                  <ActionButton id="select-duplicates" label={hasFilters() ? "选择当前范围的副本" : "每组保留一份"} size="sm" onPress={selectDuplicates} disabled={busy() || !rows().length} />
                   <ActionButton
-                    label="清空选择"
+                    id="undo-selection"
+                    label="撤销选择"
                     size="sm"
-                    onPress={() => selected.set(new Set())}
-                    disabled={busy() || !selected().size}
+                    onPress={undoSelection}
+                    disabled={busy() || !history().length}
                   />
                 </View>
               ) : null}
@@ -488,8 +582,16 @@ function App() {
                 />
               </View>
               <ActionButton label="选择文件夹" icon="folder" onPress={chooseFolder} disabled={busy()} />
-              <ActionButton id="scan" label="开始扫描" icon="search" variant="primary" onPress={startScan} disabled={busy()} />
+              <ActionButton id="scan" label={result() ? "重新扫描" : "开始扫描"} icon="search" variant={result() ? "secondary" : "primary"} onPress={startScan} disabled={busy()} />
             </View>
+
+            {result() && (status().busy && !status().phase.includes("清理") && !status().phase.includes("回收站") && !status().phase.includes("删除") || path().trim() && displayPath(path().trim()).replace(/[\\/]+$/, "").toLowerCase() !== displayPath(result()!.root).replace(/[\\/]+$/, "").toLowerCase()) ? (
+              <Text style={{ fontSize: 12, color: palette.inkSecondary, numberOfLines: 1, textOverflow: "ellipsis-middle" }}>{`当前结果：${displayPath(result()!.root)}`}</Text>
+            ) : null}
+            {hasFilters() && result() ? <View class="flex-row items-center justify-between gap-2">
+              <Text style={{ fontSize: 12, color: palette.inkSecondary, flex: 1, numberOfLines: 1 }}>{`${currentMeta().title}${query().trim() ? ` · ${query().trim()}` : ""} · 显示 ${rows().length} 个文件`}</Text>
+              <ActionButton id="clear-filters" label="清除筛选" size="sm" variant="ghost" onPress={clearFilters} />
+            </View> : null}
 
             {status().busy && status().total > 0 ? (
               <View
@@ -511,12 +613,13 @@ function App() {
 
             {status().summary ? (
               <Banner
-                tone="info"
-                message={`成功 ${status().summary!.succeeded} 个 · 失败 ${status().summary!.failed} 个 · 未处理 ${status().summary!.pending} 个`}
-                actionLabel="查看详情"
-                onAction={showDetails}
+                tone={status().summary!.failed || status().summary!.pending ? "danger" : "info"}
+                message={`${status().summary!.cancelled ? "清理已停止 · " : ""}成功 ${status().summary!.succeeded} 个 · 失败 ${status().summary!.failed} 个 · 未处理 ${status().summary!.pending} 个`}
+                actionLabel={status().summary!.failed ? "查看失败原因" : undefined}
+                onAction={status().summary!.failed ? showDetails : undefined}
               />
             ) : null}
+            {result()?.cancelled ? <Banner tone="info" message="扫描已停止，当前仅显示已检查的部分结果" actionLabel="重新扫描" onAction={startScan} /> : null}
           </View>
 
           {/* Virtualized Grouped-Card List or Empty State */}
@@ -599,6 +702,7 @@ function App() {
                     >
                       <Checkbox
                         testID={`select-${row().id}`}
+                        accessibilityLabel={`清理 ${row().name}`}
                         checked={isSelected()}
                         disabled={busy()}
                         onChange={() => toggle(row())}
@@ -641,6 +745,7 @@ function App() {
                         class="flex-1 gap-0.5"
                         style={{ minWidth: 0, alignItems: "flex-start" }}
                         hoverStyle={{ opacity: 0.85 }}
+                        focusVisibleStyle={{ backgroundColor: palette.navActive, borderRadius: 8 }}
                       >
                         <Text
                           style={{
@@ -701,7 +806,7 @@ function App() {
                             hoverStyle={{ backgroundColor: palette.accentSoft }}
                             activeStyle={{ opacity: 0.7 }}
                           >
-                            <Text style={{ fontSize: 12.5, color: palette.accent, fontWeight: "500" }}>仅留此份</Text>
+                            <Text style={{ fontSize: 12.5, color: palette.accent, fontWeight: "500" }}>保留这份</Text>
                           </Button>
                         )}
                       </View>
@@ -743,17 +848,14 @@ function App() {
                       ? hasFilters()
                         ? "尝试更换视图分类或清空筛选关键词"
                         : `已检查 ${result()!.scanned} 个文件`
-                      : "每组至少保留一份文件，仅在你确认后执行清理"}
+                      : "扫描不会删除文件，勾选的副本才会进入清理范围"}
                 </Text>
               </View>
               {result() && hasFilters() ? (
                 <ActionButton
                   label="清除筛选"
                   size="sm"
-                  onPress={() => {
-                    query.set("");
-                    activeView.set("all");
-                  }}
+                  onPress={clearFilters}
                 />
               ) : null}
             </View>
@@ -761,14 +863,19 @@ function App() {
 
           {/* Bottom Cleanup Action Dock */}
           <View
-            class="flex-row items-center justify-between gap-4 px-6 py-3"
+            class="gap-3 px-6 py-3"
             style={{
               borderTopWidth: 1,
               borderTopColor: palette.border,
               backgroundColor: palette.canvas,
             }}
           >
-            <View class="gap-0.5 flex-1" style={{ minWidth: 0 }}>
+            {pendingRecycle() ? <Banner tone="info"
+              message={`${pendingRecycle()!.ids.length} 个文件将在 ${remainingSeconds()} 秒后移到回收站`}
+              actionLabel="撤销回收" onAction={undoSelection} /> : null}
+            {selectionNote() ? <Text style={{ fontSize: 12, color: palette.inkSecondary }}>{selectionNote()}</Text> : null}
+            <View class="flex-row items-center justify-between gap-3">
+            <View class="gap-1 flex-1" style={{ minWidth: 0 }}>
               <Text
                 style={{
                   fontSize: 13.5,
@@ -779,82 +886,35 @@ function App() {
               >
                 {selected().size ? `已选 ${selected().size} 个文件 · ${size(selectedBytes())}` : "未选择待清理文件"}
               </Text>
+              {hiddenSelected() > 0 ? <Button testID="review-selection" onPress={() => { query.set(""); activeView.set("selected"); }}>
+                <Text style={{ fontSize: 12, color: palette.accent }}>{`含筛选外 ${hiddenSelected()} 个 · 查看全部所选`}</Text>
+              </Button> : null}
               {mode() === "permanent" ? (
                 <Text style={{ fontSize: 12, color: palette.danger }}>彻底删除后无法从回收站恢复</Text>
               ) : null}
             </View>
 
             <View class="flex-row items-center gap-2.5">
-              <View
-                class="flex-row items-center"
-                style={{
-                  borderRadius: metrics.radiusControl,
-                  borderCurve: "continuous",
-                  borderWidth: 1,
-                  borderColor: palette.border,
-                  backgroundColor: palette.inset,
-                  padding: 3,
-                  gap: 2,
-                }}
-              >
-                <Button
-                  testID="recycle"
-                  disabled={busy()}
-                  onPress={() => mode.set("recycle")}
-                  class="px-3"
-                  style={{
-                    height: 28,
-                    justifyContent: "center",
-                    borderRadius: metrics.radiusSmall,
-                    borderCurve: "continuous",
-                    backgroundColor: mode() === "recycle" ? palette.canvas : "transparent",
-                    boxShadow: mode() === "recycle" ? metrics.shadowControl : "none",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 12.5,
-                      fontWeight: mode() === "recycle" ? "500" : "400",
-                      color: mode() === "recycle" ? palette.ink : palette.inkSecondary,
-                    }}
-                  >
-                    移到回收站
-                  </Text>
-                </Button>
-                <Button
-                  testID="permanent"
-                  disabled={busy()}
-                  onPress={() => mode.set("permanent")}
-                  class="px-3"
-                  style={{
-                    height: 28,
-                    justifyContent: "center",
-                    borderRadius: metrics.radiusSmall,
-                    borderCurve: "continuous",
-                    backgroundColor: mode() === "permanent" ? palette.dangerSoft : "transparent",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 12.5,
-                      fontWeight: mode() === "permanent" ? "500" : "400",
-                      color: mode() === "permanent" ? palette.danger : palette.inkSecondary,
-                    }}
-                  >
-                    彻底删除
-                  </Text>
-                </Button>
-              </View>
+              {selected().size > 0 ? <ActionButton id="cleanup-options" label="清理方式" size="sm" variant="ghost"
+                disabled={busy()} onPress={() => cleanupOptions.set(!cleanupOptions())} /> : null}
 
               <ActionButton
                 id="clean"
-                label={selected().size ? `清理 ${selected().size} 个文件` : "清理所选"}
+                label={mode() === "permanent" ? "彻底删除所选" : "移到回收站"}
                 icon="trash"
                 variant={mode() === "permanent" ? "danger" : "primary"}
                 disabled={busy() || !selected().size}
                 onPress={clean}
               />
             </View>
+            </View>
+            {cleanupOptions() && selected().size > 0 ? <View class="flex-row items-center gap-2">
+              <ActionButton id="recycle" label="移到回收站" size="sm" disabled={busy()}
+                variant={mode() === "recycle" ? "primary" : "secondary"} onPress={() => { mode.set("recycle"); cleanupOptions.set(false); }} />
+              <ActionButton id="permanent" label="彻底删除…" size="sm" disabled={busy()}
+                variant="secondary" onPress={() => { mode.set("permanent"); cleanupOptions.set(false); }} />
+            </View> : null}
+            {status().summary?.succeeded && lastCleanMode() === "recycle" ? <Text style={{ fontSize: 12, color: palette.inkSecondary }}>已移入的文件可从系统回收站恢复</Text> : null}
           </View>
         </View>
 
@@ -863,6 +923,7 @@ function App() {
             file={focused()!}
             preview={preview()}
             previewNote={previewNote()}
+            onRetryPreview={() => { if (focused()) focusFile(focused()!); }}
             onClose={() => focused.set(null)}
             onReveal={(id) => request("reveal", id).catch((e) => message.set(String(e)))}
           />
@@ -871,11 +932,14 @@ function App() {
 
       <Footer
         status={status()}
-        busy={busy()}
+        busy={status().busy}
         skippedCount={result()?.skipped.length ?? 0}
-        onCancel={() => request("cancel").catch((e) => message.set(String(e)))}
+        onCancel={cancelTask}
+        stopping={stopping()}
         onShowDetails={showDetails}
       />
+      {commandsOpen() ? <Commands items={commands()} onClose={() => commandsOpen.set(false)} /> : null}
+      {failures() ? <FailureDetails failures={failures()!} onClose={() => failures.set(null)} /> : null}
     </View>
   );
 }

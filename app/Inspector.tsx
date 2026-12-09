@@ -9,6 +9,7 @@ type InspectorProps = {
   previewNote: string;
   onClose: () => void;
   onReveal: (id: number) => void;
+  onRetryPreview: () => void;
 };
 
 function MetaRow(p: { label: string; value: string; lines?: number; first?: boolean }) {
@@ -77,7 +78,8 @@ export function Inspector(p: InspectorProps) {
 
           <View class="gap-1">
             <Text style={{ fontSize: 14, fontWeight: "600", color: palette.ink, numberOfLines: 2 }}>{p.file.name}</Text>
-            {p.previewNote ? <Text style={{ fontSize: 12, color: palette.danger }}>{p.previewNote}</Text> : null}
+            {p.previewNote ? <Text style={{ fontSize: 12, color: p.previewNote === "正在读取预览" ? palette.inkSecondary : palette.danger }}>{p.previewNote}</Text> : null}
+            {p.previewNote && p.previewNote !== "正在读取预览" ? <ActionButton id="retry-preview" label="重试预览" size="sm" onPress={p.onRetryPreview} /> : null}
           </View>
 
           <View

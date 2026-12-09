@@ -79,12 +79,12 @@ export function ActionButton(p: {
         borderWidth: (isFilled() && !p.disabled) || variant() === "ghost" ? 0 : 1,
         borderColor: borderColor(),
         backgroundColor: bg(),
-        boxShadow: variant() === "secondary" && !p.disabled ? metrics.shadowControl : "none",
         transitionProperty: "background-color, border-color, opacity",
         transitionDuration: 150,
         transitionTimingFunction: "ease-out",
       }}
       hoverStyle={hoverBg() ? { backgroundColor: hoverBg() } : undefined}
+      focusVisibleStyle={{ outlineColor: palette.accent, outlineWidth: 2, outlineOffset: 2 }}
       activeStyle={p.disabled ? undefined : { opacity: 0.85 }}
       disabledStyle={isFilled() ? { opacity: 1 } : { opacity: 0.48 }}
     >
@@ -112,6 +112,7 @@ export function IconButton(p: {
       onPress={p.onPress}
       disabled={p.disabled}
       accessibilityLabel={p.accessibilityLabel}
+      focusVisibleStyle={{ outlineColor: palette.accent, outlineWidth: 2, outlineOffset: 2 }}
       class="items-center justify-center"
       style={{
         width: box(),
@@ -143,6 +144,7 @@ export function NavItem(p: {
     <Button
       testID={p.id}
       onPress={p.onPress}
+      focusVisibleStyle={{ outlineColor: palette.accent, outlineWidth: 2, outlineOffset: 2 }}
       class="flex-row items-center justify-between px-2.5"
       style={{
         height: 32,

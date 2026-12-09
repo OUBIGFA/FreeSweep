@@ -10,6 +10,7 @@ const latestRelease = "https://api.github.com/repos/OUBIGFA/FuxWX/releases/lates
 type FooterProps = {
   status: Status;
   busy: boolean;
+  stopping: boolean;
   skippedCount: number;
   onCancel: () => void;
   onShowDetails: () => void;
@@ -89,6 +90,7 @@ export function Footer(p: FooterProps) {
   }
 
   const statusText = () => {
+    if (p.stopping) return "正在停止，请等待当前批次结束";
     const phase = p.status.phase || "准备就绪";
     if (!p.status.busy) return phase;
     return `${phase} · ${p.status.done}${p.status.total ? ` / ${p.status.total}` : " 个文件"}`;
@@ -124,6 +126,7 @@ export function Footer(p: FooterProps) {
           {p.busy ? (
             <Button
               testID="cancel"
+              disabled={p.stopping}
               onPress={p.onCancel}
               class="flex-row items-center gap-1 px-1.5 py-0.5"
               style={{ borderRadius: metrics.radiusSmall }}
@@ -131,7 +134,7 @@ export function Footer(p: FooterProps) {
               activeStyle={{ opacity: 0.75 }}
             >
               <Icon name="stop" size={14} color={palette.danger} />
-              <Text style={{ fontSize: 12, color: palette.danger, fontWeight: "500" }}>停止任务</Text>
+              <Text style={{ fontSize: 12, color: palette.danger, fontWeight: "500" }}>{p.stopping ? "正在停止" : "停止任务"}</Text>
             </Button>
           ) : p.skippedCount > 0 ? (
             <Button

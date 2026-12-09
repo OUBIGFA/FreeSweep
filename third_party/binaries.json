@@ -9,16 +9,16 @@
   },
   {
     "path": "assets/screenshots/FuxWX-main.png",
-    "bytes": 168148,
-    "sha256": "288e3e32662419800306efe6f5935e1836e903788253b67b1d8479bbadb1ff86",
+    "bytes": 160376,
+    "sha256": "da26c9a16f297123bba086eef8ee7fffafa11c4b298630482cd55c9040f5b60f",
     "source": "FuxWX native Windows private-desktop screenshot using generated fixtures",
     "license": "MIT",
     "reason": "Public screenshot without machine paths or private files"
   },
   {
     "path": "assets/screenshots/FuxWX-complete.png",
-    "bytes": 104273,
-    "sha256": "6523b1e964a1c7055eba5214b621f06948f77e89dc7d22e389033e14cd06ec26",
+    "bytes": 96660,
+    "sha256": "b69627b273bfa3c88c131c26013d7a50329a857cb6eab8a87a4ef52fa84871d9",
     "source": "FuxWX native Windows private-desktop screenshot using generated fixtures",
     "license": "MIT",
     "reason": "Public screenshot without machine paths or private files"

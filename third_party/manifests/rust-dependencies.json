@@ -978,23 +978,6 @@
     ]
   },
   {
-    "name": "const-oid",
-    "version": "0.9.6",
-    "source": "registry+https://github.com/rust-lang/crates.io-index",
-    "repository": "https://github.com/RustCrypto/formats/tree/master/const-oid",
-    "license": "Apache-2.0 OR MIT",
-    "licenseFiles": [
-      {
-        "file": "LICENSE-APACHE",
-        "sha256": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5"
-      },
-      {
-        "file": "LICENSE-MIT",
-        "sha256": "bada9e7ed8dc00d63502053c455d7c8d7575dfb7e8277a2a832531844d900682"
-      }
-    ]
-  },
-  {
     "name": "constant_time_eq",
     "version": "0.6.2",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -1323,19 +1306,6 @@
   },
   {
     "name": "curve25519-dalek",
-    "version": "4.1.3",
-    "source": "registry+https://github.com/rust-lang/crates.io-index",
-    "repository": "https://github.com/dalek-cryptography/curve25519-dalek/tree/main/curve25519-dalek",
-    "license": "BSD-3-Clause",
-    "licenseFiles": [
-      {
-        "file": "LICENSE",
-        "sha256": "cca0bd3c4fcdba74145ef9d49c62337e2c9fbf9368288f11d0547f1b0273219f"
-      }
-    ]
-  },
-  {
-    "name": "curve25519-dalek",
     "version": "5.0.0",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/dalek-cryptography/curve25519-dalek/tree/main/curve25519-dalek",
@@ -1391,23 +1361,6 @@
       {
         "file": "LICENSE-MIT",
         "sha256": "b38f11f6096706e6de553dabe2a7ed142d59b6fa8c97e290c67496154745cdd5"
-      }
-    ]
-  },
-  {
-    "name": "der",
-    "version": "0.7.10",
-    "source": "registry+https://github.com/rust-lang/crates.io-index",
-    "repository": "https://github.com/RustCrypto/formats/tree/master/der",
-    "license": "Apache-2.0 OR MIT",
-    "licenseFiles": [
-      {
-        "file": "LICENSE-APACHE",
-        "sha256": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5"
-      },
-      {
-        "file": "LICENSE-MIT",
-        "sha256": "ad64fcb9589f162720f3cc5010ad76ca6ad3764e11861f9192c489df176bb71d"
       }
     ]
   },
@@ -1545,23 +1498,6 @@
   },
   {
     "name": "ed25519",
-    "version": "2.2.3",
-    "source": "registry+https://github.com/rust-lang/crates.io-index",
-    "repository": "https://github.com/RustCrypto/signatures/tree/master/ed25519",
-    "license": "Apache-2.0 OR MIT",
-    "licenseFiles": [
-      {
-        "file": "LICENSE-APACHE",
-        "sha256": "78779d420019e6b4630376af8e86b6b335ee8a2f89ede6e0411e0469a326aaa4"
-      },
-      {
-        "file": "LICENSE-MIT",
-        "sha256": "b3470648aff02beb36d7a53240fc9260ed80ed93bd43bace6b67d7ef7336ee33"
-      }
-    ]
-  },
-  {
-    "name": "ed25519",
     "version": "3.0.0",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/RustCrypto/signatures",
@@ -1574,19 +1510,6 @@
       {
         "file": "LICENSE-MIT",
         "sha256": "9aa4f92bfcde293ebeca9e2379fa18d1d61f000977da144c7b74c2986c9b6466"
-      }
-    ]
-  },
-  {
-    "name": "ed25519-dalek",
-    "version": "2.2.0",
-    "source": "registry+https://github.com/rust-lang/crates.io-index",
-    "repository": "https://github.com/dalek-cryptography/curve25519-dalek/tree/main/ed25519-dalek",
-    "license": "BSD-3-Clause",
-    "licenseFiles": [
-      {
-        "file": "LICENSE",
-        "sha256": "7a313964a6e050794d2ad57f4863c11f6bbe055c0ae6ce2cf3b9fc45150bada3"
       }
     ]
   },
@@ -3530,7 +3453,7 @@
   },
   {
     "name": "nsh-base",
-    "version": "0.7.1",
+    "version": "0.8.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -3538,7 +3461,7 @@
   },
   {
     "name": "nsh-core",
-    "version": "0.7.1",
+    "version": "0.8.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -3546,7 +3469,7 @@
   },
   {
     "name": "nsh-dev",
-    "version": "0.7.1",
+    "version": "0.8.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -3554,7 +3477,15 @@
   },
   {
     "name": "nsh-engine",
-    "version": "0.7.1",
+    "version": "0.8.1",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "repository": "https://github.com/longbridge/nsh",
+    "license": "Apache-2.0",
+    "licenseFiles": []
+  },
+  {
+    "name": "nsh-gpu",
+    "version": "0.8.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -3562,7 +3493,7 @@
   },
   {
     "name": "nsh-i18n",
-    "version": "0.7.1",
+    "version": "0.8.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -3570,7 +3501,7 @@
   },
   {
     "name": "nsh-js",
-    "version": "0.7.1",
+    "version": "0.8.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -3578,7 +3509,7 @@
   },
   {
     "name": "nsh-macros",
-    "version": "0.7.1",
+    "version": "0.8.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -3586,7 +3517,7 @@
   },
   {
     "name": "nsh-package",
-    "version": "0.7.1",
+    "version": "0.8.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -3594,7 +3525,7 @@
   },
   {
     "name": "nsh-platform-windows",
-    "version": "0.7.1",
+    "version": "0.8.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -3602,7 +3533,7 @@
   },
   {
     "name": "nsh-testing",
-    "version": "0.7.1",
+    "version": "0.8.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -3610,7 +3541,7 @@
   },
   {
     "name": "nsh-updater",
-    "version": "0.7.1",
+    "version": "0.8.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -3618,7 +3549,7 @@
   },
   {
     "name": "nsh-windows-app",
-    "version": "0.7.1",
+    "version": "0.8.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -4059,23 +3990,6 @@
       {
         "file": "LICENSE-MIT",
         "sha256": "57a4d75c1d095bb94754a478f3cd15e60ac66a5c5627d844be01a918eea5fe88"
-      }
-    ]
-  },
-  {
-    "name": "pkcs8",
-    "version": "0.10.2",
-    "source": "registry+https://github.com/rust-lang/crates.io-index",
-    "repository": "https://github.com/RustCrypto/formats/tree/master/pkcs8",
-    "license": "Apache-2.0 OR MIT",
-    "licenseFiles": [
-      {
-        "file": "LICENSE-APACHE",
-        "sha256": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5"
-      },
-      {
-        "file": "LICENSE-MIT",
-        "sha256": "ad64fcb9589f162720f3cc5010ad76ca6ad3764e11861f9192c489df176bb71d"
       }
     ]
   },
@@ -5428,23 +5342,6 @@
   },
   {
     "name": "signature",
-    "version": "2.2.0",
-    "source": "registry+https://github.com/rust-lang/crates.io-index",
-    "repository": "https://github.com/RustCrypto/traits/tree/master/signature",
-    "license": "Apache-2.0 OR MIT",
-    "licenseFiles": [
-      {
-        "file": "LICENSE-APACHE",
-        "sha256": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5"
-      },
-      {
-        "file": "LICENSE-MIT",
-        "sha256": "b3470648aff02beb36d7a53240fc9260ed80ed93bd43bace6b67d7ef7336ee33"
-      }
-    ]
-  },
-  {
-    "name": "signature",
     "version": "3.0.0",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/RustCrypto/traits",
@@ -5629,23 +5526,6 @@
     "repository": "https://github.com/gfx-rs/rspirv",
     "license": "Apache-2.0",
     "licenseFiles": []
-  },
-  {
-    "name": "spki",
-    "version": "0.7.3",
-    "source": "registry+https://github.com/rust-lang/crates.io-index",
-    "repository": "https://github.com/RustCrypto/formats/tree/master/spki",
-    "license": "Apache-2.0 OR MIT",
-    "licenseFiles": [
-      {
-        "file": "LICENSE-APACHE",
-        "sha256": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5"
-      },
-      {
-        "file": "LICENSE-MIT",
-        "sha256": "c995204cc6bad2ed67dd41f7d89bb9f1a9d48e0edd745732b30640d7912089a4"
-      }
-    ]
   },
   {
     "name": "spki",
@@ -6267,23 +6147,6 @@
       {
         "file": "LICENSE-MIT",
         "sha256": "15656cc11a8331f28c0986b8ab97220d3e76f98e60ed388b5ffad37dfac4710c"
-      }
-    ]
-  },
-  {
-    "name": "ttf-parser",
-    "version": "0.25.1",
-    "source": "registry+https://github.com/rust-lang/crates.io-index",
-    "repository": "https://github.com/harfbuzz/ttf-parser",
-    "license": "MIT OR Apache-2.0",
-    "licenseFiles": [
-      {
-        "file": "LICENSE-APACHE",
-        "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
-      },
-      {
-        "file": "LICENSE-MIT",
-        "sha256": "f3c9fe731c701ed77fd5fbaac573872af04dc5869385eb9bd5e3c73c42713814"
       }
     ]
   },

@@ -12,6 +12,17 @@ test("starts with safe cleanup mode and a clear empty state", async () => {
   expect(app.texts()).toContain("移到回收站");
 });
 
+test("offers searchable keyboard commands and hides destructive options until needed", async () => {
+  const app = await open("./App.tsx", { width: 920, height: 640 });
+  expect(app.count("id:permanent")).toBe(0);
+  await app.keyboard.press("mod+k");
+  await app.waitFor("id:commands");
+  expect(app.texts()).toContain("选择文件夹");
+  expect(app.texts()).toContain("开始扫描");
+  await app.keyboard.press("escape");
+  expect(app.count("id:commands")).toBe(0);
+});
+
 const latest = "GET https://api.github.com/repos/OUBIGFA/FuxWX/releases/latest";
 for (const [name, response, expected] of [
   ["no release", { status: 404 }, "暂无正式发布版本"],
@@ -36,13 +47,12 @@ for (const [name, response, expected] of [
   });
 }
 
-test("rejects an empty scan path and explains permanent removal", async () => {
+test("rejects an empty scan path without offering deletion controls", async () => {
   const app = await open("./App.tsx", { width: 1160, height: 780 });
   await app.clear("id:folder-path");
   await app.press("id:scan");
   expect(app.texts()).toContain("请选择或输入需要扫描的文件夹");
-  await app.press("id:permanent");
-  expect(app.texts()).toContain("彻底删除后无法从回收站恢复");
+  expect(app.count("id:permanent")).toBe(0);
 });
 
 test("supports sidebar category switching and collapse toggle", async () => {
