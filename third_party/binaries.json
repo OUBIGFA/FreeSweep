@@ -1,25 +1,25 @@
 [
   {
-    "path": "assets/branding/FuxWX_logo.png",
-    "bytes": 41715,
-    "sha256": "44f0569b9902f7b75cb7f58c8d778f918473fdb48aae312ca31cd642109362e4",
-    "source": "User-provided FuxWX project logo, color revision supplied 2026-11-25",
-    "license": "LicenseRef-FuxWX-Brand",
+    "path": "assets/branding/FreeSweep_logo.png",
+    "bytes": 1219862,
+    "sha256": "83f9d4aa1b33967f0dc06245386dfa091e500a4c9ace63a116a3a8daf1c75b11",
+    "source": "User-provided FreeSweep project logo supplied 2026-12-18",
+    "license": "LicenseRef-FreeSweep-Brand",
     "reason": "Branding explicitly provided for this public project"
   },
   {
-    "path": "assets/screenshots/FuxWX-main.png",
-    "bytes": 160376,
-    "sha256": "da26c9a16f297123bba086eef8ee7fffafa11c4b298630482cd55c9040f5b60f",
-    "source": "FuxWX native Windows private-desktop screenshot using generated fixtures",
+    "path": "assets/screenshots/FreeSweep-main.png",
+    "bytes": 146952,
+    "sha256": "45745dc9a061c0e8b9a0f28ef446960e9949bb865344713fefcb9e3bce9bc581",
+    "source": "FreeSweep native Windows private-desktop screenshot using generated fixtures",
     "license": "MIT",
     "reason": "Public screenshot without machine paths or private files"
   },
   {
-    "path": "assets/screenshots/FuxWX-complete.png",
-    "bytes": 96660,
-    "sha256": "b69627b273bfa3c88c131c26013d7a50329a857cb6eab8a87a4ef52fa84871d9",
-    "source": "FuxWX native Windows private-desktop screenshot using generated fixtures",
+    "path": "assets/screenshots/FreeSweep-complete.png",
+    "bytes": 90460,
+    "sha256": "05f38ae6be13cf328ad5d37fa50159b9cee4b5221d49952d04e1041cfb3d40b8",
+    "source": "FreeSweep native Windows private-desktop screenshot using generated fixtures",
     "license": "MIT",
     "reason": "Public screenshot without machine paths or private files"
   }

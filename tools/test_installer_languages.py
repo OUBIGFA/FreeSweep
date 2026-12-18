@@ -1,6 +1,6 @@
 """Read the real installer's selected language and wizard on a private desktop.
 
-Never press Install: this can run safely alongside an existing FuxWX installation.
+Never press Install: this can run safely alongside an existing FreeSweep installation.
 """
 import ctypes
 from ctypes import wintypes as w
@@ -13,7 +13,7 @@ from desktop_test import Startup, Process
 
 ROOT = Path(__file__).resolve().parents[1]
 version = json.loads((ROOT / "nsh.json").read_text(encoding="utf-8"))["version"]
-installer = ROOT / f"dist/releases/FuxWX-{version}.exe"
+installer = ROOT / f"dist/releases/FreeSweep-{version}.exe"
 output = ROOT / "dist/reports"
 output.mkdir(parents=True, exist_ok=True)
 user = ctypes.WinDLL("user32", use_last_error=True)
@@ -33,7 +33,7 @@ expected = {0x0804: "chinesesimplified", 0x0404: "chinesetraditional", 0x0c04: "
 
 for language in [None, "english", "chinesesimplified", "chinesetraditional"]:
     label = language or "system"
-    desktop_name = f"FuxWX-language-{os.getpid()}-{label}"
+    desktop_name = f"FreeSweep-language-{os.getpid()}-{label}"
     desktop = user.CreateDesktopW(desktop_name, None, None, 0, 0x10000000, None)
     if not desktop:
         raise ctypes.WinError(ctypes.get_last_error())
@@ -52,11 +52,11 @@ for language in [None, "english", "chinesesimplified", "chinesetraditional"]:
         while time.monotonic() < deadline:
             if log.exists():
                 content = log.read_text(encoding="utf-8-sig", errors="replace")
-                if "FuxWX installer language:" in content:
+                if "FreeSweep installer language:" in content:
                     break
             time.sleep(0.1)
         selected = language or expected
-        marker = f"FuxWX installer language: {selected}" if selected else "FuxWX installer language:"
+        marker = f"FreeSweep installer language: {selected}" if selected else "FreeSweep installer language:"
         if marker not in content:
             raise AssertionError(f"{label}: missing expected language evidence in {log}")
         titles = []
@@ -65,7 +65,7 @@ for language in [None, "english", "chinesesimplified", "chinesetraditional"]:
         def window(hwnd, _):
             text = ctypes.create_unicode_buffer(512)
             user.GetWindowTextW(hwnd, text, 512)
-            if user.IsWindowVisible(hwnd) and "FuxWX" in text.value:
+            if user.IsWindowVisible(hwnd) and "FreeSweep" in text.value:
                 titles.append(text.value)
             return True
 

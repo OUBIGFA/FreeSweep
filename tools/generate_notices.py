@@ -13,7 +13,7 @@ metadata = json.loads(subprocess.check_output([
 ], cwd=ROOT))
 packages = {p["id"]: p for p in metadata["packages"]}
 graph = {n["id"]: n["dependencies"] for n in metadata["resolve"]["nodes"]}
-pending = [p["id"] for p in packages.values() if p["name"] == "nsh-app-fuxwx-native-windows-app"]
+pending = [p["id"] for p in packages.values() if p["name"] == "nsh-app-freesweep-native-windows-app"]
 used = set()
 while pending:
     item = pending.pop()
@@ -22,10 +22,10 @@ while pending:
     used.add(item)
     pending.extend(graph.get(item, []))
 
-parts = ["FuxWX — Third-party notices\n", (ROOT / "LICENSE").read_text(encoding="utf-8")]
+parts = ["FreeSweep — Third-party notices\n", (ROOT / "LICENSE").read_text(encoding="utf-8")]
 for path in sorted((ROOT / "third_party/licenses").glob("*")):
     parts.append(f"\n=== {path.name} ===\n{path.read_text(encoding='utf-8')}")
-parts.append("Solar Linear icons: Solar Icons Set by 480 Design (CC BY 4.0); package by Hakim Saoudi (MIT)\nhttps://github.com/saoudi-h/solar-icons\nFunctional icons are tinted for FuxWX. The separate FuxWX logo was supplied by the project owner (LicenseRef-FuxWX-Brand).")
+parts.append("Solar Linear icons: Solar Icons Set by 480 Design (CC BY 4.0); package by Hakim Saoudi (MIT)\nhttps://github.com/saoudi-h/solar-icons\nFunctional icons are tinted for FreeSweep. The separate FreeSweep logo was supplied by the project owner (LicenseRef-FreeSweep-Brand).")
 records = []
 missing = []
 for key in sorted(used, key=lambda key: (packages[key]["name"], packages[key]["version"], key)):

@@ -4,9 +4,9 @@ test("starts with safe cleanup mode and a clear empty state", async () => {
   const app = await open("./App.tsx", { width: 1160, height: 780 });
   expect(app.texts()).not.toContain("关于");
   expect(app.texts()).not.toContain("重复文件清理");
-  expect(app.texts()).toContain("github.com/OUBIGFA/FuxWX");
+  expect(app.texts()).toContain("github.com/OUBIGFA/FreeSweep");
   await app.press("id:repository");
-  expect(app.openedUrls()).toEqual(["https://github.com/OUBIGFA/FuxWX"]);
+  expect(app.openedUrls()).toEqual(["https://github.com/OUBIGFA/FreeSweep"]);
   expect(app.texts()).toContain("选择文件夹，开始查找重复文件");
   expect(app.enabled("id:clean")).toBe(false);
   expect(app.texts()).toContain("移到回收站");
@@ -23,7 +23,7 @@ test("offers searchable keyboard commands and hides destructive options until ne
   expect(app.count("id:commands")).toBe(0);
 });
 
-const latest = "GET https://api.github.com/repos/OUBIGFA/FuxWX/releases/latest";
+const latest = "GET https://api.github.com/repos/OUBIGFA/FreeSweep/releases/latest";
 for (const [name, response, expected] of [
   ["no release", { status: 404 }, "暂无正式发布版本"],
   ["current", { body: { tag_name: "0.1.0", prerelease: false, draft: false } }, "已是最新正式版本 0.1.0"],
@@ -42,7 +42,7 @@ for (const [name, response, expected] of [
     expect(app.requests().length).toBe(1);
     if (name === "new release") {
       await app.press("id:view-release");
-      expect(app.openedUrls()).toEqual(["https://github.com/OUBIGFA/FuxWX/releases/tag/0.2.0"]);
+      expect(app.openedUrls()).toEqual(["https://github.com/OUBIGFA/FreeSweep/releases/tag/0.2.0"]);
     }
   });
 }

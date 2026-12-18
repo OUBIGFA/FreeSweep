@@ -4,8 +4,8 @@ import config from "../nsh.json";
 import type { Status } from "./types";
 import { Icon, metrics, palette } from "./ui";
 
-const repository = "https://github.com/OUBIGFA/FuxWX";
-const latestRelease = "https://api.github.com/repos/OUBIGFA/FuxWX/releases/latest";
+const repository = "https://github.com/OUBIGFA/FreeSweep";
+const latestRelease = "https://api.github.com/repos/OUBIGFA/FreeSweep/releases/latest";
 
 type FooterProps = {
   status: Status;
@@ -45,7 +45,7 @@ export function Footer(p: FooterProps) {
     const timeout = setTimeout(() => controller?.abort(), 10000);
     try {
       const response = await fetch(latestRelease, {
-        headers: { Accept: "application/vnd.github+json", "User-Agent": `FuxWX/${config.version}` },
+        headers: { Accept: "application/vnd.github+json", "User-Agent": `FreeSweep/${config.version}` },
         signal: controller.signal,
       });
       if (closed) return;
@@ -117,7 +117,7 @@ export function Footer(p: FooterProps) {
             accessibilityLabel="打开 GitHub 仓库"
           >
             <Icon name="github" size={14} color={palette.inkSecondary} />
-            <Text style={{ fontSize: 12, color: palette.inkSecondary }}>github.com/OUBIGFA/FuxWX</Text>
+            <Text style={{ fontSize: 12, color: palette.inkSecondary }}>github.com/OUBIGFA/FreeSweep</Text>
           </Button>
           <Text style={{ fontSize: 12, color: palette.borderControl }}>·</Text>
           <Text style={{ fontSize: 12, color: palette.inkMuted, numberOfLines: 1, fontVariant: ["tabular-nums"] }}>

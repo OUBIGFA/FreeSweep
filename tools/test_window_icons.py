@@ -10,7 +10,7 @@ import time
 from desktop_test import Startup, Process
 
 ROOT = Path(__file__).resolve().parents[1]
-exe = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "dist/package/FuxWX/FuxWX.exe"
+exe = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "dist/package/FreeSweep/FreeSweep.exe"
 user = ctypes.WinDLL("user32", use_last_error=True)
 kernel = ctypes.WinDLL("kernel32", use_last_error=True)
 gdi = ctypes.WinDLL("gdi32", use_last_error=True)
@@ -94,7 +94,7 @@ def dimensions(handle):
         if info.mask: gdi.DeleteObject(info.mask)
 
 
-name = f"FuxWX-icons-{os.getpid()}"
+name = f"FreeSweep-icons-{os.getpid()}"
 desktop = user.CreateDesktopW(name, None, None, 0, 0x10000000, None)
 if not desktop:
     raise ctypes.WinError(ctypes.get_last_error())
@@ -112,7 +112,7 @@ try:
         user.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
         title = ctypes.create_unicode_buffer(128)
         user.GetWindowTextW(hwnd, title, 128)
-        if pid.value == pi.pid and title.value == "FuxWX":
+        if pid.value == pi.pid and title.value == "FreeSweep":
             found.append(hwnd)
         return True
 
@@ -121,7 +121,7 @@ try:
         user.EnumDesktopWindows(desktop, window, 0)
         time.sleep(.05)
     if not found:
-        raise AssertionError("No FuxWX test window appeared")
+        raise AssertionError("No FreeSweep test window appeared")
     hwnd = found[-1]
     dpi = user.GetDpiForWindow(hwnd)
     deadline = time.monotonic() + 3
@@ -161,7 +161,7 @@ try:
         raise ctypes.WinError(ctypes.get_last_error())
     try:
         from PIL import ImageChops
-        ico = Image.open(ROOT / "dist/icons/FuxWX.ico")
+        ico = Image.open(ROOT / "dist/icons/FreeSweep.ico")
         for scale in [96, 120, 144, 168, 192, 240, 288]:
             for metric in [49, 11]:
                 side = user.GetSystemMetricsForDpi(metric, scale)

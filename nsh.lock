@@ -2,10 +2,10 @@
   "version": 2,
   "packages": [
     {
-      "name": "fuxwx-native",
+      "name": "freesweep-native",
       "version": "0.1.0",
-      "path": "crates/fuxwx-native",
-      "module": "fuxwx-native"
+      "path": "crates/freesweep-native",
+      "module": "freesweep-native"
     }
   ]
 }

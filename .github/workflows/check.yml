@@ -25,5 +25,5 @@ jobs:
           toolchain: '1.100.0'
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: crates/fuxwx-native
-      - run: cargo test --manifest-path crates/fuxwx-native/Cargo.toml --locked --no-default-features
+          workspaces: crates/freesweep-native
+      - run: cargo test --manifest-path crates/freesweep-native/Cargo.toml --locked --no-default-features

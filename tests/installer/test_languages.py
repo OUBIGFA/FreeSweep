@@ -19,7 +19,7 @@ class InstallerLanguages(unittest.TestCase):
             (root / "Languages").mkdir()
             (root / "Languages/German.isl").write_text("test", encoding="utf-8")
             script = root / "app.iss"
-            script.write_text("[Setup]\nAppName=FuxWX\n[Tasks]\n[Code]\n", encoding="utf-8")
+            script.write_text("[Setup]\nAppName=FreeSweep\n[Tasks]\n[Code]\n", encoding="utf-8")
             names = module.localize(script, root / "ISCC.exe", ROOT / "assets/installer/languages")
             result = script.read_text(encoding="utf-8")
             self.assertEqual(names, ["english", "chinesesimplified", "chinesetraditional", "german"])

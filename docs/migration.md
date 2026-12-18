@@ -1,8 +1,17 @@
-# FuxWX 迁移与验收
+# FreeSweep 迁移与验收
 
 ## 目标
 
-Windows 原生重复文件清理工具，沿用 WxCleaner 的完整内容校验策略，改用 nsh 界面与后台清理任务。用户可以选择回收站或彻底删除，清理大量文件时保持界面可响应。
+Windows 原生通用重复文件清理工具（保留微信目录快捷选择），沿用 WxCleaner 的完整内容校验策略，改用 nsh 界面与后台清理任务。用户可以选择回收站或彻底删除，清理大量文件时保持界面可响应。
+
+## 2026-12-18 更名为 FreeSweep、通用化定位与 nsh 0.10.1 升级
+
+- 产品、GitHub 仓库、应用标识（`io.github.oubigfa.freesweep`）、原生模块（`crates/freesweep-native`）、构建与测试脚本、CI 与文档统一更名为 FreeSweep
+- 品牌图更新为用户提供的 `assets/branding/FreeSweep_logo.png`（800×800 RGBA），重新生成 19 种 PNG 与 17 帧原图缩放 ICO，同步登记 `third_party/binaries.json`
+- 产品定位调整为通用本地文件夹重复文件清理：主输入框提示改为任意本地目录，检测到本机微信目录时在主栏和 `Ctrl+K` 指令面板提供一键“微信目录”快捷入口
+- 核对并升级至 nsh 官方最新正式版 `v0.10.1`（`b799cb02bf7b01ffec81b2d2df6b42fee56f9b74`），复核 `crates/nsh-platform-windows/src/window.rs` 的 `set_icon` 对自带资源图标仍提前返回，因此保留 `window_icons.rs` DPI 兼容处理；同步更新 `Cargo.lock`、`nsh.lock`、`tools/locks/nsh-runtime-Cargo.lock` 与 `third_party/manifests/`（485 项运行/构建依赖）
+- 验证结果：`cargo test` 8 项核心测试通过、`nsh check` 通过、`nsh test` 29 项通过（含微信目录快捷入口测试）、私有桌面流程 2 项通过（磁盘核对保留 80 原文件并移除 80 副本）、主界面/清理完成/紧凑窗口截图已核对并更新公开截图、程序图标 17 帧及 100%–300% 缩放浅/深色合成验证通过、本地安装器完整安装/启动/卸载与 4 项安装器语言验收（系统/英/简中/繁中）通过
+- 本次改动尚未创建新 tag 或 Release
 
 ## 2026-12-09 交互改进
 

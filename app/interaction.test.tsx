@@ -3,7 +3,7 @@ import type { Scan, Status } from "./types";
 
 // A controlled bridge exercises UI time and failure states; real filesystem operations
 // remain covered by the private-desktop flow and the Rust cleaner tests.
-async function workspace() {
+async function workspace(defaultFolder: string | null = null) {
   const scan: Scan = { root: "C:\\fixture", scanned: 4, skipped: [], cancelled: false,
     groups: [
       { hash: "a", size: 100, files: [1, 2].map(id => ({ id, path: `C:\\fixture\\${id}.txt`, name: `${id}.txt`, size: 100, modified_ms: 0 })) },
@@ -12,10 +12,10 @@ async function workspace() {
   let state: Status = { busy: false, phase: "扫描完成", done: 4, total: 4, revision: 1, error: null, summary: null };
   const calls: { route: string; body: unknown }[] = [];
   const app = await open("./App.tsx", { width: 920, height: 640, clock: {}, modules: {
-    "fuxwx-native": {
+    "freesweep-native": {
       "Cleaner.syncWindowIcons": null,
       "Cleaner.request": (route: string, body: string) => {
-        if (route === "default") return "null";
+        if (route === "default") return JSON.stringify(defaultFolder);
         if (route === "status") return JSON.stringify(state);
         if (route === "results") return JSON.stringify(scan);
         if (route === "report") return JSON.stringify({ failed: scan.skipped });
@@ -96,4 +96,15 @@ test("stop responds immediately and a stopped scan says its results are incomple
   setStatus({ busy: false, revision: 2, phase: "扫描已停止" });
   await app.waitFor("text:扫描已停止，当前仅显示已检查的部分结果");
   expect(app.texts()).toContain("扫描已停止，当前仅显示已检查的部分结果");
+});
+
+test("offers one-click WeChat folder shortcut only when detected", async () => {
+  const empty = await workspace(null);
+  expect(empty.app.count("id:quick-wechat")).toBe(0);
+
+  const { app, calls } = await workspace("C:\\Users\\demo\\Documents\\WeChat Files");
+  await app.waitFor("id:quick-wechat");
+  await app.press("id:quick-wechat");
+  await app.press("id:scan");
+  expect(calls).toContainEqual({ route: "scan", body: "C:\\Users\\demo\\Documents\\WeChat Files" });
 });

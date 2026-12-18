@@ -5,7 +5,7 @@ from pathlib import Path
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
-headers = {"User-Agent": "FuxWX-build", "Accept": "application/vnd.github+json"}
+headers = {"User-Agent": "FreeSweep-build", "Accept": "application/vnd.github+json"}
 # Anonymous API calls are rate limited per IP; an optional token from the environment avoids that.
 token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
 if token:

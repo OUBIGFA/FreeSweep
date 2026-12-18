@@ -41,7 +41,7 @@ def main():
     kernel.GetExitCodeProcess.argtypes = [w.HANDLE, ctypes.POINTER(w.DWORD)]
     kernel.CloseHandle.argtypes = [w.HANDLE]
     kernel.TerminateProcess.argtypes = [w.HANDLE, w.UINT]
-    desktop_name = f"FuxWX-test-{os.getpid()}"
+    desktop_name = f"FreeSweep-test-{os.getpid()}"
     desktop = user.CreateDesktopW(desktop_name, None, None, 0, 0x10000000, None)
     if not desktop:
         raise ctypes.WinError(ctypes.get_last_error())
@@ -51,16 +51,16 @@ def main():
     fixture.mkdir(parents=True, exist_ok=True)
     for index in range(80):
         name = f"项目资料-{index + 1:03}"
-        content = (f"FuxWX synthetic document {index}\n" * 128).encode("utf-8")
+        content = (f"FreeSweep synthetic document {index}\n" * 128).encode("utf-8")
         (fixture / f"{name}.txt").write_bytes(content)
         (fixture / f"{name}-副本.txt").write_bytes(content)
     preview_fixture = fixture / "preview"
     preview_fixture.mkdir()
     for name in ("示例图片.png", "示例图片-副本.png"):
-        (preview_fixture / name).write_bytes((ROOT / "assets/branding/FuxWX_logo.png").read_bytes())
+        (preview_fixture / name).write_bytes((ROOT / "assets/branding/FreeSweep_logo.png").read_bytes())
     (ROOT / ".local/desktop-fixture.json").write_text(json.dumps({"folder": str(fixture), "preview": str(preview_fixture), "reports": str(output)}, ensure_ascii=False), encoding="utf-8")
     log = output / "desktop.log"
-    command = [str(ROOT / ".local/toolchains/nsh-0.8.1/nsh/bin/nsh.exe"), "test", "--target", "windows", *sys.argv[1:]]
+    command = [str(ROOT / ".local/toolchains/nsh-0.10.1/nsh/bin/nsh.exe"), "test", "--target", "windows", *sys.argv[1:]]
     # File handles are inherited only by this test process; no user console is opened.
     import msvcrt
     with log.open("wb") as stream:

@@ -1,5 +1,5 @@
 [package]
-name = "fuxwx-native"
+name = "freesweep-native"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.97"
@@ -13,7 +13,7 @@ default = ["native"]
 native = ["dep:nsh-core"]
 
 [dependencies]
-nsh-core = { version = "=0.8.1", optional = true }
+nsh-core = { version = "=0.10.1", optional = true }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"

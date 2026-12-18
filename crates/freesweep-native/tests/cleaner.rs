@@ -1,4 +1,4 @@
-use fuxwx_native::{DeleteMode, clean, scan};
+use freesweep_native::{DeleteMode, clean, scan};
 use std::{fs, sync::atomic::AtomicBool};
 
 fn files() -> tempfile::TempDir {
@@ -161,12 +161,12 @@ fn missing_retained_copy_blocks_removal() {
 #[test]
 #[ignore = "explicit large-file-count performance verification"]
 fn ten_thousand_files_use_bounded_updates() {
-    let parent = std::env::var_os("FUXWX_TEST_ROOT").expect("set owned FUXWX_TEST_ROOT");
+    let parent = std::env::var_os("FREESWEEP_TEST_ROOT").expect("set owned FREESWEEP_TEST_ROOT");
     let dir = tempfile::tempdir_in(parent).unwrap();
     for n in 0..10_001 {
         fs::write(
             dir.path().join(format!("{n:05}.txt")),
-            b"FuxWX benchmark fixture",
+            b"FreeSweep benchmark fixture",
         )
         .unwrap();
     }
@@ -199,13 +199,13 @@ fn ten_thousand_files_use_bounded_updates() {
 #[test]
 #[ignore = "uses the real Windows Recycle Bin with owned synthetic fixtures only"]
 fn windows_recycle_batch_is_restorable() {
-    let parent = std::env::var_os("FUXWX_TEST_ROOT")
-        .expect("set FUXWX_TEST_ROOT to an owned local test directory");
+    let parent = std::env::var_os("FREESWEEP_TEST_ROOT")
+        .expect("set FREESWEEP_TEST_ROOT to an owned local test directory");
     let dir = tempfile::tempdir_in(parent).unwrap();
     for n in 0..513 {
         fs::write(
-            dir.path().join(format!("fuxwx-fixture-{n:04}.txt")),
-            b"FuxWX synthetic recycle fixture",
+            dir.path().join(format!("freesweep-fixture-{n:04}.txt")),
+            b"FreeSweep synthetic recycle fixture",
         )
         .unwrap();
     }
@@ -230,8 +230,8 @@ fn windows_recycle_batch_is_restorable() {
     assert_eq!(updates, 8);
     // Inspect only this volume and SID, not Explorer's global Recycle Bin namespace.
     // The latter also visits disconnected drives and can take minutes on real machines.
-    let bin = std::env::var_os("FUXWX_RECYCLE_BIN")
-        .expect("set FUXWX_RECYCLE_BIN to the test volume's current-user bin");
+    let bin = std::env::var_os("FREESWEEP_RECYCLE_BIN")
+        .expect("set FREESWEEP_RECYCLE_BIN to the test volume's current-user bin");
     let mut items = vec![];
     for entry in fs::read_dir(bin).unwrap().flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
@@ -260,7 +260,7 @@ fn windows_recycle_batch_is_restorable() {
         let content = entry.path().with_file_name(format!("$R{}", &name[2..]));
         assert_eq!(
             fs::read(&content).unwrap(),
-            b"FuxWX synthetic recycle fixture"
+            b"FreeSweep synthetic recycle fixture"
         );
         items.push(trash::TrashItem {
             id: content.into_os_string(),

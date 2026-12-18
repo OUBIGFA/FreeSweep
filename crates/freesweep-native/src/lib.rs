@@ -1,4 +1,4 @@
-//! Native file operations for FuxWX. No UI thread performs filesystem work.
+//! Native file operations for FreeSweep. No UI thread performs filesystem work.
 mod cleaner;
 mod scanner;
 pub use cleaner::{DeleteMode, Report, clean};
@@ -13,7 +13,7 @@ mod window_icons;
 use nsh_core::prelude::*;
 
 #[cfg(feature = "native")]
-#[native_module("fuxwx-native")]
+#[native_module("freesweep-native")]
 fn native(registry: &mut Registry) {
     registry.module::<bridge::Cleaner>();
 }

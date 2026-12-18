@@ -281,7 +281,7 @@ fn pick_folder() -> Result<Option<String>, String> {
     Err("当前测试版本只支持 Windows".into())
 }
 
-/// Native file scanner and cleanup service for the FuxWX interface.
+/// Native file scanner and cleanup service for the FreeSweep interface.
 #[module]
 pub struct Cleaner;
 #[module]

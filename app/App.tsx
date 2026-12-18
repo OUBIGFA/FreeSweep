@@ -2,7 +2,7 @@ import { cleanup, computed, keymap, List, mount, signal, Text, View, windowSize 
 import type { InputRef } from "nsh";
 import { AlertDialog, Button, Checkbox, Input, TitleBar } from "nsh/base";
 import { Window, titleBar } from "nsh/desktop";
-import { Cleaner } from "fuxwx-native";
+import { Cleaner } from "freesweep-native";
 import { Footer } from "./Footer";
 import { Inspector } from "./Inspector";
 import { Sidebar, type SidebarCounts } from "./Sidebar";
@@ -49,6 +49,7 @@ const sortOrder: SortKey[] = ["reclaimable", "count", "name"];
 
 function App() {
   const path = signal("");
+  const wechatPath = signal<string | null>(null);
   const query = signal("");
   const activeView = signal<ViewFilter>("all");
   const sortKey = signal<SortKey>("reclaimable");
@@ -247,7 +248,7 @@ function App() {
   });
   request<string | null>("default")
     .then((value) => {
-      if (value && !disposed && !pathTouched && !path()) path.set(value);
+      if (value && !disposed) wechatPath.set(value);
     })
     .catch((e) => message.set(String(e)));
   poll();
@@ -277,6 +278,14 @@ function App() {
         path.set(chosen);
       }
     });
+
+  const useWeChatFolder = () => {
+    const target = wechatPath();
+    if (!target || busy()) return;
+    pathTouched = true;
+    path.set(target);
+    message.set("");
+  };
 
   const startScan = () =>
     run(async () => {
@@ -432,6 +441,7 @@ function App() {
   };
   const commands = (): AppCommand[] => [
     { id: "folder", label: "选择文件夹", shortcut: "mod+o", disabled: busy(), run: chooseFolder },
+    { id: "wechat", label: "选择微信文件夹", disabled: busy() || !wechatPath(), run: useWeChatFolder },
     { id: "scan", label: "开始扫描", shortcut: "f5", disabled: busy() || !path().trim(), run: startScan },
     { id: "search", label: "筛选名称或路径", shortcut: "mod+f", run: focusSearch },
     { id: "select", label: "选择当前范围的重复副本", shortcut: "mod+shift+a", disabled: busy() || !rows().length, run: selectDuplicates },
@@ -571,7 +581,7 @@ function App() {
                   onSubmit={startScan}
                   autoCorrect={false}
                   disabled={busy()}
-                  placeholder="选择微信文件夹，或粘贴文件夹路径"
+                  placeholder="选择任意文件夹，或粘贴文件夹路径"
                   style={{
                     flex: 1,
                     minWidth: 0,
@@ -582,6 +592,7 @@ function App() {
                 />
               </View>
               <ActionButton label="选择文件夹" icon="folder" onPress={chooseFolder} disabled={busy()} />
+              {wechatPath() ? <ActionButton id="quick-wechat" label="微信目录" onPress={useWeChatFolder} disabled={busy()} /> : null}
               <ActionButton id="scan" label={result() ? "重新扫描" : "开始扫描"} icon="search" variant={result() ? "secondary" : "primary"} onPress={startScan} disabled={busy()} />
             </View>
 
@@ -947,7 +958,7 @@ function App() {
 mount(() => (
   <Window
     id="main"
-    title="FuxWX"
+    title="FreeSweep"
     defaultSize={{ width: 1160, height: 780 }}
     minSize={{ width: 920, height: 640 }}
     restoreBounds

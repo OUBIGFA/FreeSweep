@@ -1,10 +1,10 @@
 {
-  "name": "FuxWX",
-  "id": "io.github.oubigfa.fuxwx",
+  "name": "FreeSweep",
+  "id": "io.github.oubigfa.freesweep",
   "version": "0.1.0",
   "build": 1,
   "entry": "app/App.tsx",
-  "icon": "dist/icons/FuxWX.png",
+  "icon": "dist/icons/FreeSweep.png",
   "appearance": "light",
   "window": {
     "defaultSize": { "width": 1160, "height": 780 },
@@ -13,6 +13,6 @@
     "titleBar": { "style": "hidden", "height": 38 }
   },
   "dependencies": {
-    "fuxwx-native": { "path": "crates/fuxwx-native" }
+    "freesweep-native": { "path": "crates/freesweep-native" }
   }
 }
