@@ -36,6 +36,10 @@ export const palette = {
   dangerBorder: "#fecaca",
   dangerText: "#b91c1c",
 
+  successSoft: "#ecfdf5",
+  successBorder: "#bbf7d0",
+  successText: "#15803d",
+
   bannerBg: "#f3f4f6",
   disabledBg: "#eef0f4",
   disabledInk: "#6b7280",
@@ -43,9 +47,9 @@ export const palette = {
 } as const;
 
 export const metrics = {
-  radiusCard: 8,
-  radiusControl: 8,
-  radiusSmall: 8,
+  radiusCard: 10,
+  radiusControl: 7,
+  radiusSmall: 5,
+  radiusCheckbox: 4,
   radiusBanner: 8,
-  shadowControl: "0 1px 2px rgba(16, 24, 40, 0.05)",
 } as const;

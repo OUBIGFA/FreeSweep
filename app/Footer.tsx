@@ -98,14 +98,14 @@ export function Footer(p: FooterProps) {
 
   return (
     <View
-      class="px-4 py-1.5 gap-1.5"
+      class="px-4 py-1 gap-1"
       style={{
         backgroundColor: palette.chrome,
         borderTopWidth: 1,
         borderTopColor: palette.border,
       }}
     >
-      <View class="flex-row items-center justify-between gap-4" style={{ minHeight: 22 }}>
+      <View class="flex-row items-center justify-between gap-4" style={{ minHeight: 20 }}>
         <View class="flex-row items-center gap-2.5 flex-1" style={{ minWidth: 0 }}>
           <Button
             testID="repository"
@@ -116,11 +116,11 @@ export function Footer(p: FooterProps) {
             activeStyle={{ opacity: 0.72 }}
             accessibilityLabel="打开 GitHub 仓库"
           >
-            <Icon name="github" size={14} color={palette.inkSecondary} />
-            <Text style={{ fontSize: 12, color: palette.inkSecondary }}>github.com/OUBIGFA/FreeSweep</Text>
+            <Icon name="github" size={13} color={palette.inkSecondary} />
+            <Text style={{ fontSize: 11.5, color: palette.inkSecondary }}>github.com/OUBIGFA/FreeSweep</Text>
           </Button>
-          <Text style={{ fontSize: 12, color: palette.borderControl }}>·</Text>
-          <Text style={{ fontSize: 12, color: palette.inkMuted, numberOfLines: 1, fontVariant: ["tabular-nums"] }}>
+          <Text style={{ fontSize: 11.5, color: palette.borderControl }}>·</Text>
+          <Text style={{ fontSize: 11.5, color: palette.inkMuted, numberOfLines: 1, fontVariant: ["tabular-nums"] }}>
             {statusText()}
           </Text>
           {p.busy ? (
@@ -133,8 +133,8 @@ export function Footer(p: FooterProps) {
               hoverStyle={{ backgroundColor: palette.dangerSoft }}
               activeStyle={{ opacity: 0.75 }}
             >
-              <Icon name="stop" size={14} color={palette.danger} />
-              <Text style={{ fontSize: 12, color: palette.danger, fontWeight: "500" }}>{p.stopping ? "正在停止" : "停止任务"}</Text>
+              <Icon name="stop" size={13} color={palette.danger} />
+              <Text style={{ fontSize: 11.5, color: palette.danger, fontWeight: "500" }}>{p.stopping ? "正在停止" : "停止任务"}</Text>
             </Button>
           ) : p.skippedCount > 0 ? (
             <Button
@@ -144,13 +144,13 @@ export function Footer(p: FooterProps) {
               hoverStyle={{ backgroundColor: palette.dangerSoft }}
               activeStyle={{ opacity: 0.75 }}
             >
-              <Text style={{ fontSize: 12, color: palette.danger }}>{`跳过 ${p.skippedCount} 项`}</Text>
+              <Text style={{ fontSize: 11.5, color: palette.danger }}>{`跳过 ${p.skippedCount} 项`}</Text>
             </Button>
           ) : null}
         </View>
 
         <View class="flex-row items-center gap-3">
-          <Text style={{ fontSize: 12, color: palette.inkMuted, fontVariant: ["tabular-nums"] }}>{`v${config.version}`}</Text>
+          <Text style={{ fontSize: 11.5, color: palette.inkMuted, fontVariant: ["tabular-nums"] }}>{`v${config.version}`}</Text>
           <Button
             testID="check-update"
             disabled={checking()}
@@ -161,8 +161,8 @@ export function Footer(p: FooterProps) {
             activeStyle={checking() ? undefined : { opacity: 0.72 }}
             disabledStyle={{ opacity: 0.5 }}
           >
-            <Icon name="refresh" size={14} color={palette.accent} />
-            <Text style={{ fontSize: 12, color: palette.accent, fontWeight: "500" }}>
+            <Icon name="refresh" size={12} color={checking() ? palette.inkMuted : palette.accent} />
+            <Text style={{ fontSize: 11.5, color: checking() ? palette.inkMuted : palette.accent, fontWeight: "500" }}>
               {checking() ? "正在检查…" : "检查更新"}
             </Text>
           </Button>

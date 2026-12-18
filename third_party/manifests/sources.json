@@ -6,7 +6,7 @@
     "license": "MIT",
     "licenseFile": "third_party/licenses/WxCleaner-MIT.txt",
     "consumer": "Rust scanner and cleanup workflow",
-    "changes": "Port size/partial/full SHA-256 algorithm; replace Tk UI and per-file UI updates",
+    "changes": "Upgrade to 4-stage parallel BLAKE3 (size, 16 KiB prefix + NTFS/ReFS FileId hardlink dedup, 16 KiB suffix, full hash); replace Tk UI and per-file UI updates",
     "inputs": [
       {
         "name": "scanner.py",

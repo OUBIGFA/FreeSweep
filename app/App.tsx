@@ -203,6 +203,19 @@ function App() {
 
   const reclaimable = computed(() => groups().reduce((sum, g) => sum + g.size * (g.files.length - 1), 0));
 
+  const visibleSummary = computed(() => {
+    const seen = new Set<string>();
+    let bytes = 0;
+    const groupMap = new Map(groups().map((g) => [g.hash, g]));
+    for (const row of rows()) {
+      if (seen.has(row.group)) continue;
+      seen.add(row.group);
+      const g = groupMap.get(row.group);
+      if (g) bytes += g.size * (g.files.length - 1);
+    }
+    return { groups: seen.size, bytes };
+  });
+
   let revision = -1;
   let polling = false;
   let disposed = false;
@@ -441,7 +454,7 @@ function App() {
   };
   const commands = (): AppCommand[] => [
     { id: "folder", label: "选择文件夹", shortcut: "mod+o", disabled: busy(), run: chooseFolder },
-    { id: "wechat", label: "选择微信文件夹", disabled: busy() || !wechatPath(), run: useWeChatFolder },
+    ...(wechatPath() ? [{ id: "wechat", label: "选择微信文件夹", disabled: busy(), run: useWeChatFolder }] : []),
     { id: "scan", label: "开始扫描", shortcut: "f5", disabled: busy() || !path().trim(), run: startScan },
     { id: "search", label: "筛选名称或路径", shortcut: "mod+f", run: focusSearch },
     { id: "select", label: "选择当前范围的重复副本", shortcut: "mod+shift+a", disabled: busy() || !rows().length, run: selectDuplicates },
@@ -489,6 +502,7 @@ function App() {
             <Text style={{ fontSize: 12.5, color: palette.borderControl }}>/</Text>
             <Text style={{ fontSize: 12.5, fontWeight: "500", color: palette.ink }}>{currentMeta().title}</Text>
           </View>
+          <View style={{ width: 1, height: 14, backgroundColor: palette.border, marginHorizontal: 4 }} />
           <ActionButton id="open-commands" label="操作 · Ctrl+K" size="sm" variant="ghost" onPress={() => commandsOpen.set(true)} />
           <View class="flex-1" />
           {status().busy ? (
@@ -528,15 +542,17 @@ function App() {
         <View class="flex-1" style={{ minWidth: 0, backgroundColor: palette.canvas }}>
           {/* Workspace Header & Folder Bar */}
           <View
-            class="px-6 pt-5 pb-4 gap-3.5"
+            class="px-6 pt-4 pb-3.5 gap-3"
             style={{ borderBottomWidth: 1, borderBottomColor: palette.borderSubtle }}
           >
-            <View class="gap-3">
+            <View class="flex-row items-center justify-between gap-3">
               <View class="gap-0.5 flex-1" style={{ minWidth: 0 }}>
-                <Text style={{ fontSize: 18, fontWeight: "600", color: palette.ink, numberOfLines: 1 }}>{currentMeta().title}</Text>
-                <Text style={{ fontSize: 13, color: palette.inkMuted, fontVariant: ["tabular-nums"], numberOfLines: 1 }}>
+                <Text style={{ fontSize: 16, fontWeight: "600", color: palette.ink, numberOfLines: 1 }}>{currentMeta().title}</Text>
+                <Text style={{ fontSize: 12.5, color: palette.inkMuted, fontVariant: ["tabular-nums"], numberOfLines: 1 }}>
                   {groups().length > 0
-                    ? `共 ${groups().length} 组重复 · 可释放 ${size(reclaimable())}`
+                    ? hasFilters()
+                      ? `当前范围 ${visibleSummary().groups} 组 · 可释放 ${size(visibleSummary().bytes)}`
+                      : `共 ${groups().length} 组重复 · 可释放 ${size(reclaimable())}`
                     : currentMeta().subtitle}
                 </Text>
               </View>
@@ -559,9 +575,9 @@ function App() {
             {/* Folder Input + Scan Controls */}
             <View class="flex-row items-center gap-2">
               <View
-                class="flex-1 flex-row items-center gap-2 px-3"
+                class="flex-1 flex-row items-center gap-2 px-2.5"
                 style={{
-                  height: 36,
+                  height: 32,
                   minWidth: 0,
                   borderRadius: metrics.radiusControl,
                   borderCurve: "continuous",
@@ -570,7 +586,7 @@ function App() {
                   borderColor: palette.borderControl,
                 }}
               >
-                <Icon name="folder" size={16} color={palette.inkMuted} />
+                <Icon name="folder" size={15} color={palette.inkMuted} />
                 <Input
                   testID="folder-path"
                   value={path()}
@@ -624,7 +640,13 @@ function App() {
 
             {status().summary ? (
               <Banner
-                tone={status().summary!.failed || status().summary!.pending ? "danger" : "info"}
+                tone={
+                  status().summary!.failed || status().summary!.pending
+                    ? "danger"
+                    : status().summary!.cancelled
+                      ? "info"
+                      : "success"
+                }
                 message={`${status().summary!.cancelled ? "清理已停止 · " : ""}成功 ${status().summary!.succeeded} 个 · 失败 ${status().summary!.failed} 个 · 未处理 ${status().summary!.pending} 个`}
                 actionLabel={status().summary!.failed ? "查看失败原因" : undefined}
                 onAction={status().summary!.failed ? showDetails : undefined}
@@ -719,9 +741,9 @@ function App() {
                         onChange={() => toggle(row())}
                         indicatorClass="items-center justify-center"
                         indicatorStyle={{
-                          width: 18,
-                          height: 18,
-                          borderRadius: metrics.radiusSmall,
+                          width: 16,
+                          height: 16,
+                          borderRadius: metrics.radiusCheckbox,
                           borderWidth: 1,
                           borderColor: isSelected()
                             ? mode() === "permanent"
@@ -734,7 +756,7 @@ function App() {
                               : palette.accent
                             : palette.canvas,
                         }}
-                        indicator={isSelected() ? <Icon name="check" color="#ffffff" size={14} /> : null}
+                        indicator={isSelected() ? <Icon name="check" color="#ffffff" size={12} /> : null}
                       />
 
                       <View
@@ -802,8 +824,6 @@ function App() {
                               borderRadius: metrics.radiusSmall,
                               borderCurve: "continuous",
                               backgroundColor: palette.accentSoft,
-                              borderWidth: 1,
-                              borderColor: palette.accentBorder,
                             }}
                           >
                             <Text style={{ fontSize: 12, fontWeight: "500", color: palette.accentText }}>已保留</Text>
@@ -814,10 +834,10 @@ function App() {
                             disabled={busy()}
                             class="px-2.5 py-1"
                             style={{ borderRadius: metrics.radiusSmall }}
-                            hoverStyle={{ backgroundColor: palette.accentSoft }}
+                            hoverStyle={{ backgroundColor: palette.navHover }}
                             activeStyle={{ opacity: 0.7 }}
                           >
-                            <Text style={{ fontSize: 12.5, color: palette.accent, fontWeight: "500" }}>保留这份</Text>
+                            <Text style={{ fontSize: 12.5, color: palette.inkSecondary, fontWeight: "500" }}>保留这份</Text>
                           </Button>
                         )}
                       </View>
@@ -831,16 +851,14 @@ function App() {
               <View
                 class="items-center justify-center"
                 style={{
-                  width: 56,
-                  height: 56,
-                  borderRadius: 14,
+                  width: 48,
+                  height: 48,
+                  borderRadius: 12,
                   borderCurve: "continuous",
                   backgroundColor: palette.inset,
-                  borderWidth: 1,
-                  borderColor: palette.border,
                 }}
               >
-                <Icon name={result() && !hasFilters() ? "shield" : "copy"} size={28} color={palette.inkMuted} />
+                <Icon name={result() && !hasFilters() ? "shield" : "copy"} size={24} color={palette.inkMuted} />
               </View>
               <View class="items-center gap-1">
                 <Text style={{ fontSize: 16, fontWeight: "600", color: palette.ink }}>
@@ -874,8 +892,9 @@ function App() {
 
           {/* Bottom Cleanup Action Dock */}
           <View
-            class="gap-3 px-6 py-3"
+            class="gap-2 px-6 py-2.5 justify-center"
             style={{
+              minHeight: 53,
               borderTopWidth: 1,
               borderTopColor: palette.border,
               backgroundColor: palette.canvas,
@@ -884,9 +903,8 @@ function App() {
             {pendingRecycle() ? <Banner tone="info"
               message={`${pendingRecycle()!.ids.length} 个文件将在 ${remainingSeconds()} 秒后移到回收站`}
               actionLabel="撤销回收" onAction={undoSelection} /> : null}
-            {selectionNote() ? <Text style={{ fontSize: 12, color: palette.inkSecondary }}>{selectionNote()}</Text> : null}
             <View class="flex-row items-center justify-between gap-3">
-            <View class="gap-1 flex-1" style={{ minWidth: 0 }}>
+            <View class="gap-0.5 flex-1" style={{ minWidth: 0 }}>
               <Text
                 style={{
                   fontSize: 13.5,
@@ -897,6 +915,7 @@ function App() {
               >
                 {selected().size ? `已选 ${selected().size} 个文件 · ${size(selectedBytes())}` : "未选择待清理文件"}
               </Text>
+              {selectionNote() ? <Text style={{ fontSize: 11.5, color: palette.inkMuted }}>{selectionNote()}</Text> : null}
               {hiddenSelected() > 0 ? <Button testID="review-selection" onPress={() => { query.set(""); activeView.set("selected"); }}>
                 <Text style={{ fontSize: 12, color: palette.accent }}>{`含筛选外 ${hiddenSelected()} 个 · 查看全部所选`}</Text>
               </Button> : null}

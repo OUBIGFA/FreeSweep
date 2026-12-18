@@ -15,10 +15,11 @@ type InspectorProps = {
 function MetaRow(p: { label: string; value: string; lines?: number; first?: boolean }) {
   return (
     <View
-      class="px-3.5 py-2.5 gap-1"
+      selectable
+      class="py-2.5 gap-0.5"
       style={{ borderTopWidth: p.first ? 0 : 1, borderTopColor: palette.borderSubtle }}
     >
-      <Text style={{ fontSize: 12, color: palette.inkMuted }}>{p.label}</Text>
+      <Text style={{ fontSize: 11.5, color: palette.inkMuted }}>{p.label}</Text>
       <Text style={{ fontSize: 12.5, color: palette.ink, numberOfLines: p.lines ?? 2, fontVariant: ["tabular-nums"] }}>
         {p.value}
       </Text>
@@ -41,9 +42,9 @@ export function Inspector(p: InspectorProps) {
     >
       <View
         class="flex-row items-center justify-between px-4"
-        style={{ height: 44, borderBottomWidth: 1, borderBottomColor: palette.borderSubtle }}
+        style={{ height: 40, borderBottomWidth: 1, borderBottomColor: palette.borderSubtle }}
       >
-        <Text style={{ fontSize: 13.5, fontWeight: "600", color: palette.ink }}>文件详情</Text>
+        <Text style={{ fontSize: 13, fontWeight: "600", color: palette.ink }}>文件详情</Text>
         <Button
           onPress={p.onClose}
           class="flex-row items-center gap-1 px-2 py-1"
@@ -52,45 +53,37 @@ export function Inspector(p: InspectorProps) {
           activeStyle={{ opacity: 0.72 }}
         >
           <Icon name="panelRightClose" size={14} color={palette.inkSecondary} />
-          <Text style={{ fontSize: 12.5, color: palette.inkSecondary, fontWeight: "500" }}>收起</Text>
+          <Text style={{ fontSize: 12, color: palette.inkSecondary, fontWeight: "500" }}>收起</Text>
         </Button>
       </View>
 
       <Scroll class="flex-1 p-4" style={{ minHeight: 0 }}>
-        <View class="gap-4">
+        <View class="gap-3.5">
           <View
             class="items-center justify-center overflow-hidden"
             style={{
-              height: 164,
+              height: 172,
               borderRadius: metrics.radiusCard,
               borderCurve: "continuous",
-              backgroundColor: palette.inset,
+              backgroundColor: p.preview ? palette.canvas : palette.inset,
               borderWidth: 1,
-              borderColor: palette.border,
+              borderColor: palette.borderSubtle,
             }}
           >
             {p.preview ? (
-              <Image testID="image-preview" src={p.preview} style={{ width: 244, height: 152, objectFit: "contain" }} />
+              <Image testID="image-preview" src={p.preview} style={{ width: 244, height: 156, objectFit: "contain" }} />
             ) : (
-              <Icon name={categoryIcon(p.file.category)} size={40} color={palette.inkMuted} />
+              <Icon name={categoryIcon(p.file.category)} size={36} color={palette.inkMuted} />
             )}
           </View>
 
           <View class="gap-1">
-            <Text style={{ fontSize: 14, fontWeight: "600", color: palette.ink, numberOfLines: 2 }}>{p.file.name}</Text>
+            <Text style={{ fontSize: 13.5, fontWeight: "600", color: palette.ink, numberOfLines: 2 }}>{p.file.name}</Text>
             {p.previewNote ? <Text style={{ fontSize: 12, color: p.previewNote === "正在读取预览" ? palette.inkSecondary : palette.danger }}>{p.previewNote}</Text> : null}
             {p.previewNote && p.previewNote !== "正在读取预览" ? <ActionButton id="retry-preview" label="重试预览" size="sm" onPress={p.onRetryPreview} /> : null}
           </View>
 
-          <View
-            style={{
-              backgroundColor: palette.canvas,
-              borderRadius: metrics.radiusCard,
-              borderCurve: "continuous",
-              borderWidth: 1,
-              borderColor: palette.border,
-            }}
-          >
+          <View style={{ borderTopWidth: 1, borderTopColor: palette.borderSubtle }}>
             <MetaRow first label="大小" value={size(p.file.size)} />
             <MetaRow label="分组" value={`第 ${p.file.groupIndex} 组 · 共 ${p.file.groupCount} 份`} />
             <MetaRow label="修改时间" value={shortDate(p.file.modified_ms)} />
@@ -99,7 +92,10 @@ export function Inspector(p: InspectorProps) {
         </View>
       </Scroll>
 
-      <View class="px-4 py-3" style={{ borderTopWidth: 1, borderTopColor: palette.border }}>
+      <View
+        class="px-4 py-2.5 justify-center"
+        style={{ minHeight: 53, borderTopWidth: 1, borderTopColor: palette.border }}
+      >
         <ActionButton label="打开文件位置" icon="folder" fullWidth onPress={() => p.onReveal(p.file.id)} />
       </View>
     </View>

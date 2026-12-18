@@ -9,16 +9,16 @@
   },
   {
     "path": "assets/screenshots/FreeSweep-main.png",
-    "bytes": 146952,
-    "sha256": "45745dc9a061c0e8b9a0f28ef446960e9949bb865344713fefcb9e3bce9bc581",
+    "bytes": 159149,
+    "sha256": "852e92413f9d0b75a245c95a34e368a46a74b50becc9d2aa452d4793e59ea5cb",
     "source": "FreeSweep native Windows private-desktop screenshot using generated fixtures",
     "license": "MIT",
     "reason": "Public screenshot without machine paths or private files"
   },
   {
     "path": "assets/screenshots/FreeSweep-complete.png",
-    "bytes": 90460,
-    "sha256": "05f38ae6be13cf328ad5d37fa50159b9cee4b5221d49952d04e1041cfb3d40b8",
+    "bytes": 88961,
+    "sha256": "4144b92c43167b36fb660a8bf79b95dec8737afbbb2dc7418d9f7a393246ee8e",
     "source": "FreeSweep native Windows private-desktop screenshot using generated fixtures",
     "license": "MIT",
     "reason": "Public screenshot without machine paths or private files"

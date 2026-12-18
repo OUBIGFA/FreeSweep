@@ -19,10 +19,10 @@ export function ActionButton(p: {
 }) {
   const variant = () => p.variant ?? "secondary";
   const sm = () => p.size === "sm";
-  const height = () => (sm() ? 30 : 36);
+  const height = () => (sm() ? 28 : 32);
   const fontSize = () => (sm() ? 12.5 : 13);
-  const iconSize = () => (sm() ? 14 : 16);
-  const paddingHorizontal = () => (sm() ? 10 : 14);
+  const iconSize = () => (sm() ? 14 : 15);
+  const paddingHorizontal = () => (sm() ? 10 : 12);
   const isFilled = () => variant() === "primary" || variant() === "danger";
 
   const bg = () => {
@@ -147,7 +147,7 @@ export function NavItem(p: {
       focusVisibleStyle={{ outlineColor: palette.accent, outlineWidth: 2, outlineOffset: 2 }}
       class="flex-row items-center justify-between px-2.5"
       style={{
-        height: 32,
+        height: 30,
         borderRadius: metrics.radiusControl,
         borderCurve: "continuous",
         backgroundColor: p.active ? palette.navActive : "transparent",
@@ -187,33 +187,42 @@ export function NavItem(p: {
 }
 
 export function Banner(p: {
-  tone: "info" | "danger";
+  tone: "info" | "success" | "danger";
   message: string;
   actionLabel?: string;
   onAction?: () => void;
 }) {
   const isDanger = () => p.tone === "danger";
+  const isSuccess = () => p.tone === "success";
   return (
     <View
       class="flex-row items-center justify-between gap-3 px-3.5 py-2.5"
       style={{
         borderRadius: metrics.radiusBanner,
         borderCurve: "continuous",
-        backgroundColor: isDanger() ? palette.dangerSoft : palette.bannerBg,
-        borderWidth: isDanger() ? 1 : 0,
-        borderColor: isDanger() ? palette.dangerBorder : "transparent",
+        backgroundColor: isDanger()
+          ? palette.dangerSoft
+          : isSuccess()
+            ? palette.successSoft
+            : palette.bannerBg,
+        borderWidth: isDanger() || isSuccess() ? 1 : 0,
+        borderColor: isDanger()
+          ? palette.dangerBorder
+          : isSuccess()
+            ? palette.successBorder
+            : "transparent",
       }}
     >
       <View class="flex-row items-center gap-2.5 flex-1" style={{ minWidth: 0 }}>
         <Icon
-          name={isDanger() ? "danger" : "info"}
+          name={isDanger() ? "danger" : isSuccess() ? "shield" : "info"}
           size={16}
-          color={isDanger() ? palette.danger : palette.inkSecondary}
+          color={isDanger() ? palette.danger : isSuccess() ? palette.successText : palette.inkSecondary}
         />
         <Text
           style={{
-            fontSize: 13,
-            color: isDanger() ? palette.dangerText : palette.ink,
+            fontSize: 12.5,
+            color: isDanger() ? palette.dangerText : isSuccess() ? palette.successText : palette.ink,
             flex: 1,
             numberOfLines: 2,
           }}

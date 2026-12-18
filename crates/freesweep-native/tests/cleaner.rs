@@ -279,3 +279,50 @@ fn windows_recycle_batch_is_restorable() {
     }
     assert!(group.files.iter().all(|f| f.path.exists()));
 }
+
+#[test]
+fn ignores_hardlinks_to_same_file_and_keeps_independent_duplicate() {
+    let dir = tempfile::tempdir().unwrap();
+    let original = dir.path().join("a.bin");
+    let link = dir.path().join("a-hardlink.bin");
+    let content = vec![0x42_u8; 40_000];
+    fs::write(&original, &content).unwrap();
+    fs::hard_link(&original, &link).unwrap();
+
+    let cancel = AtomicBool::new(false);
+    let only_links = scan(dir.path(), &cancel, |_| {}).unwrap();
+    assert!(
+        only_links.groups.is_empty(),
+        "hardlinks pointing to the same physical file must not be reported as duplicates"
+    );
+
+    let copy = dir.path().join("z-independent-copy.bin");
+    fs::write(&copy, &content).unwrap();
+    let with_copy = scan(dir.path(), &cancel, |_| {}).unwrap();
+    assert_eq!(with_copy.groups.len(), 1);
+    assert_eq!(with_copy.groups[0].files.len(), 2);
+    assert_eq!(with_copy.groups[0].files[0].name, "a.bin");
+    assert_eq!(with_copy.groups[0].files[1].name, "z-independent-copy.bin");
+}
+
+#[test]
+fn large_files_distinguish_tail_and_middle_differences() {
+    let dir = tempfile::tempdir().unwrap();
+    let base = vec![0x5A_u8; 64 * 1024];
+    let mut tail_diff = base.clone();
+    tail_diff[64 * 1024 - 1] = 0x99;
+    let mut middle_diff = base.clone();
+    middle_diff[32 * 1024] = 0x77;
+
+    fs::write(dir.path().join("base-1.bin"), &base).unwrap();
+    fs::write(dir.path().join("base-2.bin"), &base).unwrap();
+    fs::write(dir.path().join("tail-diff.bin"), &tail_diff).unwrap();
+    fs::write(dir.path().join("middle-diff.bin"), &middle_diff).unwrap();
+
+    let cancel = AtomicBool::new(false);
+    let result = scan(dir.path(), &cancel, |_| {}).unwrap();
+    assert_eq!(result.groups.len(), 1);
+    assert_eq!(result.groups[0].files.len(), 2);
+    let names: Vec<_> = result.groups[0].files.iter().map(|f| f.name.as_str()).collect();
+    assert_eq!(names, vec!["base-1.bin", "base-2.bin"]);
+}

@@ -28,7 +28,7 @@ type SidebarProps = {
 
 function SectionLabel(p: { title: string }) {
   return (
-    <Text style={{ fontSize: 12, fontWeight: "500", color: palette.inkMuted, paddingHorizontal: 10, marginBottom: 4 }}>
+    <Text style={{ fontSize: 11.5, fontWeight: "600", color: palette.inkMuted, paddingHorizontal: 10, marginBottom: 3 }}>
       {p.title}
     </Text>
   );
@@ -70,7 +70,7 @@ export function Sidebar(p: SidebarProps) {
         <View
           class="flex-row items-center gap-2 px-2.5"
           style={{
-            height: 32,
+            height: 30,
             borderRadius: metrics.radiusControl,
             borderCurve: "continuous",
             backgroundColor: palette.canvas,
@@ -112,7 +112,7 @@ export function Sidebar(p: SidebarProps) {
 
       {/* Navigation groups */}
       <Scroll class="flex-1 px-3 py-2" style={{ minHeight: 0 }}>
-        <View class="gap-5">
+        <View class="gap-4">
           <View class="gap-0.5">
             <SectionLabel title="视图" />
             <NavItem
@@ -181,7 +181,7 @@ export function Sidebar(p: SidebarProps) {
 
       {/* Bottom scan summary */}
       <View
-        class="px-4 py-3.5 gap-2"
+        class="px-4 py-3 gap-2"
         style={{ borderTopWidth: 1, borderTopColor: palette.border }}
       >
         {p.scannedCount !== null ? (

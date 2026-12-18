@@ -28,7 +28,7 @@
 
 新机器运行 `tools/setup.ps1 -Downloader <aria2-next程序路径>` 准备本地工具链；Visual Studio C++、Windows SDK 和 Inno Setup 6 需要先安装。应用依赖锁在 `crates/freesweep-native/Cargo.lock`，nsh 模块在 `nsh.lock`，原生宿主依赖快照在 `tools/locks/nsh-runtime-Cargo.lock`。打包前恢复宿主锁文件；升级后从 nsh 生成结果更新该快照，不手改其中的版本。
 
-应用结果和日志以本次命令实际输出为准。头部相同、尾部不同的文件必须通过完整哈希区分；彻底删除模式只删除选中的普通文件；回收失败不得转为永久删除。
+扫描管线参考开源社区 `fclones` 与 `czkawka` 实践，采用四阶段有界并行 BLAKE3（最多 4 线程）：先按大小分组，再计算 16 KiB 文件头并通过 Windows `FileId`（NTFS/ReFS）排除指向同一物理文件的硬链接，小于等于 16 KiB 的文件直接晋级避免二次读取，大于 32 KiB 的候选追加 16 KiB 文件尾快筛，最后全量 BLAKE3 校验。应用结果和日志以本次命令实际输出为准。头部相同、尾部或中部不同的文件必须通过完整校验区分；彻底删除模式只删除选中的普通文件；回收失败不得转为永久删除。
 
 ## 设计
 
