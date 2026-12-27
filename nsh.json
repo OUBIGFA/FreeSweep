@@ -1,7 +1,7 @@
 {
   "name": "FreeSweep",
   "id": "io.github.oubigfa.freesweep",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "build": 1,
   "entry": "app/App.tsx",
   "icon": "dist/icons/FreeSweep.png",

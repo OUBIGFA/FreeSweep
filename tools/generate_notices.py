@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 output = Path(sys.argv[1])
 metadata = json.loads(subprocess.check_output([
     "cargo", "metadata", "--format-version", "1", "--locked", "--filter-platform", "x86_64-pc-windows-msvc",
-    "--manifest-path", str(ROOT / ".nsh/rust/windows-app/Cargo.toml"), "--no-default-features", "--features", "js,svg"
+    "--manifest-path", str(ROOT / ".nsh/rust-describe/windows-app/Cargo.toml"), "--no-default-features", "--features", "js,svg"
 ], cwd=ROOT))
 packages = {p["id"]: p for p in metadata["packages"]}
 graph = {n["id"]: n["dependencies"] for n in metadata["resolve"]["nodes"]}

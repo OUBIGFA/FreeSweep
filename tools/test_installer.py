@@ -10,7 +10,7 @@ import winreg
 from desktop_test import Startup, Process
 
 ROOT = Path(__file__).resolve().parents[1]
-INSTALLER = ROOT / "dist/releases/FreeSweep-0.1.0.exe"
+INSTALLER = ROOT / "dist/releases/FreeSweep-0.2.0.exe"
 TARGET = ROOT / "_temp" / f"installer-{os.getpid()}"
 REGISTRY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\io.github.oubigfa.freesweep_is1"
 

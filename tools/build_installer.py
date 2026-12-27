@@ -22,8 +22,8 @@ run(sys.executable, "tools/check_stable.py")
 run(sys.executable, "tools/generate_icons.py")
 runtime_lock = ROOT / "tools/locks/nsh-runtime-Cargo.lock"
 if runtime_lock.is_file():
-    (ROOT / ".nsh/rust").mkdir(parents=True, exist_ok=True)
-    shutil.copy2(runtime_lock, ROOT / ".nsh/rust/Cargo.lock")
+    (ROOT / ".nsh/rust-describe").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(runtime_lock, ROOT / ".nsh/rust-describe/Cargo.lock")
 run("nsh", "package", "--target", "windows", "-o", "dist/package")
 package = ROOT / "dist/package/FreeSweep"
 icon = ROOT / "dist/icons/FreeSweep.ico"
@@ -53,5 +53,5 @@ digest = hashlib.sha256(release.read_bytes()).hexdigest()
 release.with_suffix(".exe.sha256").write_text(f"{digest}  {release.name}\n", encoding="utf-8")
 (release.parent / "build-summary.json").write_text(json.dumps({"version": metadata["version"], "installer": release.name,
     "bytes": release.stat().st_size, "sha256": digest, "source": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
-    "dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)), "nsh": "0.10.1"}, indent=2)+"\n", encoding="utf-8")
+    "dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)), "nsh": "0.11.1"}, indent=2)+"\n", encoding="utf-8")
 print(f"{release}\nSHA-256 {digest}")

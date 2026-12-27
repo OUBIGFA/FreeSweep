@@ -27,19 +27,19 @@
   },
   {
     "name": "nsh",
-    "version": "0.10.1",
-    "revision": "b799cb02bf7b01ffec81b2d2df6b42fee56f9b74",
+    "version": "0.11.1",
+    "revision": "9b9260cd8ce04e797729e424c6188f79715bce85",
     "url": "https://github.com/longbridge/nsh",
-    "download": "https://github.com/longbridge/nsh/releases/download/v0.10.1/nsh-windows-x86_64.zip",
+    "download": "https://github.com/longbridge/nsh/releases/download/v0.11.1/nsh-windows-x86_64.zip",
     "license": "Apache-2.0",
     "licenseFile": "third_party/licenses/nsh-Apache-2.0.txt",
     "consumer": "native UI runtime and CLI",
     "changes": "none",
     "inputs": [
       {
-        "name": "nsh-windows-x86_64-0.10.1.zip",
-        "bytes": 138805406,
-        "sha256": "85f8fd4be215834b92863a0fe882bab6fd4a35873017730331e6d3f253d0b896"
+        "name": "nsh-windows-x86_64-0.11.1.zip",
+        "bytes": 143670145,
+        "sha256": "1fd76c6694523373cdcc0e7fdc9c9c18d3e8d4e8bd88e7c925d0a51134435be6"
       }
     ]
   },

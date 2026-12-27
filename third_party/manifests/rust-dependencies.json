@@ -1790,6 +1790,23 @@
     ]
   },
   {
+    "name": "fearless_simd",
+    "version": "1.4.0",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "repository": "https://github.com/linebender/fearless_simd",
+    "license": "Apache-2.0 OR MIT",
+    "licenseFiles": [
+      {
+        "file": "LICENSE-APACHE",
+        "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+      },
+      {
+        "file": "LICENSE-MIT",
+        "sha256": "23c23145f6eac25c28cdcc03d38506a5712a9a8cffb5bd5301457f6173ea696e"
+      }
+    ]
+  },
+  {
     "name": "ff",
     "version": "0.14.0",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
@@ -1820,6 +1837,74 @@
       {
         "file": "LICENSE-MIT",
         "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
+      }
+    ]
+  },
+  {
+    "name": "filtra",
+    "version": "0.1.1",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "repository": "https://github.com/LaurenzV/filtra",
+    "license": "Apache-2.0 OR MIT",
+    "licenseFiles": [
+      {
+        "file": "LICENSE-APACHE",
+        "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+      },
+      {
+        "file": "LICENSE-MIT",
+        "sha256": "0a5015477f046db66bbdf180b5fe37210206a06cd18f272a922039855f19263d"
+      }
+    ]
+  },
+  {
+    "name": "filtra_core",
+    "version": "0.1.1",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "repository": "https://github.com/LaurenzV/filtra",
+    "license": "Apache-2.0 OR MIT",
+    "licenseFiles": [
+      {
+        "file": "LICENSE-APACHE",
+        "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+      },
+      {
+        "file": "LICENSE-MIT",
+        "sha256": "0a5015477f046db66bbdf180b5fe37210206a06cd18f272a922039855f19263d"
+      }
+    ]
+  },
+  {
+    "name": "filtra_kernels",
+    "version": "0.1.1",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "repository": "https://github.com/LaurenzV/filtra",
+    "license": "Apache-2.0 OR MIT",
+    "licenseFiles": [
+      {
+        "file": "LICENSE-APACHE",
+        "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+      },
+      {
+        "file": "LICENSE-MIT",
+        "sha256": "0a5015477f046db66bbdf180b5fe37210206a06cd18f272a922039855f19263d"
+      }
+    ]
+  },
+  {
+    "name": "filtra_types",
+    "version": "0.1.1",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "repository": "https://github.com/LaurenzV/filtra",
+    "license": "Apache-2.0 OR MIT",
+    "licenseFiles": [
+      {
+        "file": "LICENSE-APACHE",
+        "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+      },
+      {
+        "file": "LICENSE-MIT",
+        "sha256": "0a5015477f046db66bbdf180b5fe37210206a06cd18f272a922039855f19263d"
       }
     ]
   },
@@ -2366,7 +2451,7 @@
   },
   {
     "name": "harfrust",
-    "version": "0.12.0",
+    "version": "0.16.2",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/harfbuzz/harfrust",
     "license": "MIT",
@@ -2374,6 +2459,10 @@
       {
         "file": "LICENSE",
         "sha256": "3a7c3f0b887abb7c638faf022d29257418458614c6724b120ceeffb279f9c7d2"
+      },
+      {
+        "file": "LICENSE-UNICODE",
+        "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96"
       }
     ]
   },
@@ -3467,7 +3556,7 @@
   },
   {
     "name": "nsh-base",
-    "version": "0.10.1",
+    "version": "0.11.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -3475,7 +3564,7 @@
   },
   {
     "name": "nsh-core",
-    "version": "0.10.1",
+    "version": "0.11.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -3483,7 +3572,7 @@
   },
   {
     "name": "nsh-dev",
-    "version": "0.10.1",
+    "version": "0.11.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -3491,7 +3580,7 @@
   },
   {
     "name": "nsh-engine",
-    "version": "0.10.1",
+    "version": "0.11.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -3499,7 +3588,7 @@
   },
   {
     "name": "nsh-gpu",
-    "version": "0.10.1",
+    "version": "0.11.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -3507,7 +3596,7 @@
   },
   {
     "name": "nsh-i18n",
-    "version": "0.10.1",
+    "version": "0.11.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -3515,7 +3604,7 @@
   },
   {
     "name": "nsh-js",
-    "version": "0.10.1",
+    "version": "0.11.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -3523,7 +3612,7 @@
   },
   {
     "name": "nsh-macros",
-    "version": "0.10.1",
+    "version": "0.11.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -3531,7 +3620,7 @@
   },
   {
     "name": "nsh-package",
-    "version": "0.10.1",
+    "version": "0.11.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -3539,7 +3628,7 @@
   },
   {
     "name": "nsh-platform-windows",
-    "version": "0.10.1",
+    "version": "0.11.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -3547,7 +3636,7 @@
   },
   {
     "name": "nsh-testing",
-    "version": "0.10.1",
+    "version": "0.11.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -3555,7 +3644,7 @@
   },
   {
     "name": "nsh-updater",
-    "version": "0.10.1",
+    "version": "0.11.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -3563,7 +3652,7 @@
   },
   {
     "name": "nsh-windows-app",
-    "version": "0.10.1",
+    "version": "0.11.1",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/nsh",
     "license": "Apache-2.0",
@@ -4315,7 +4404,7 @@
   },
   {
     "name": "quickjs-jit",
-    "version": "0.15.1",
+    "version": "0.15.3",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/quickjs-jit",
     "license": "MIT",
@@ -4328,7 +4417,7 @@
   },
   {
     "name": "quickjs-jit-core",
-    "version": "0.15.1",
+    "version": "0.15.3",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/quickjs-jit",
     "license": "MIT",
@@ -4336,7 +4425,7 @@
   },
   {
     "name": "quickjs-jit-macro",
-    "version": "0.15.1",
+    "version": "0.15.3",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/quickjs-jit",
     "license": "MIT",
@@ -4344,7 +4433,7 @@
   },
   {
     "name": "quickjs-jit-stdlib",
-    "version": "0.15.1",
+    "version": "0.15.3",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/quickjs-jit",
     "license": "Apache-2.0",
@@ -4361,7 +4450,7 @@
   },
   {
     "name": "quickjs-jit-sys",
-    "version": "0.15.1",
+    "version": "0.15.3",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/longbridge/quickjs-jit",
     "license": "MIT",
@@ -4583,7 +4672,7 @@
   },
   {
     "name": "read-fonts",
-    "version": "0.41.0",
+    "version": "0.47.0",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/googlefonts/fontations",
     "license": "MIT OR Apache-2.0",
@@ -4753,7 +4842,7 @@
   },
   {
     "name": "resvg",
-    "version": "0.48.1",
+    "version": "0.51.0",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/linebender/resvg",
     "license": "Apache-2.0 OR MIT",
@@ -5458,7 +5547,7 @@
   },
   {
     "name": "skrifa",
-    "version": "0.44.0",
+    "version": "0.50.0",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/googlefonts/fontations",
     "license": "MIT OR Apache-2.0",
@@ -5765,7 +5854,7 @@
   },
   {
     "name": "taffy",
-    "version": "0.16.1",
+    "version": "0.17.0",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/DioxusLabs/taffy",
     "license": "MIT",
@@ -6531,7 +6620,7 @@
   },
   {
     "name": "usvg",
-    "version": "0.48.1",
+    "version": "0.51.0",
     "source": "registry+https://github.com/rust-lang/crates.io-index",
     "repository": "https://github.com/linebender/resvg",
     "license": "Apache-2.0 OR MIT",

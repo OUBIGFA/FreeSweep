@@ -3,7 +3,7 @@
 ## 构建环境
 
 - Windows 10 1809 或 Windows 11，x64
-- nsh 0.10.1 正式版，Rust 1.100.0，Visual Studio C++ 工具和 Windows SDK
+- nsh 0.11.1 正式版，Rust 1.100.0，Visual Studio C++ 工具和 Windows SDK
 - Python 3.11 用于仓库检查、许可清单、私有桌面验收和打包
 - Inno Setup 6 用于测试安装器
 
@@ -24,7 +24,7 @@
 
 回收站验证是显式测试，用本项目 `_temp/` 下生成的数据验证移入及恢复。运行前设置 `FREESWEEP_TEST_ROOT`，并将 `FREESWEEP_RECYCLE_BIN` 设为测试磁盘当前用户的回收站目录，执行 `cargo test --manifest-path crates/freesweep-native/Cargo.toml --no-default-features windows_recycle_batch_is_restorable -- --ignored --nocapture`。测试仅恢复原路径属于本次临时目录的项目。不得把测试目录变量指向真实用户文件目录。
 
-`python tools/build_installer.py` 核对 nsh 最新稳定版、生成品牌图标、打包并加入许可，更新 `dist/releases/FreeSweep-0.1.0.exe` 和 SHA-256。图标工具的开发依赖在 `requirements-dev.txt`，不属于应用运行依赖。
+`python tools/build_installer.py` 核对 nsh 最新稳定版、生成品牌图标、打包并加入许可，更新 `dist/releases/FreeSweep-0.2.0.exe` 和 SHA-256。图标工具的开发依赖在 `requirements-dev.txt`，不属于应用运行依赖。
 
 新机器运行 `tools/setup.ps1 -Downloader <aria2-next程序路径>` 准备本地工具链；Visual Studio C++、Windows SDK 和 Inno Setup 6 需要先安装。应用依赖锁在 `crates/freesweep-native/Cargo.lock`，nsh 模块在 `nsh.lock`，原生宿主依赖快照在 `tools/locks/nsh-runtime-Cargo.lock`。打包前恢复宿主锁文件；升级后从 nsh 生成结果更新该快照，不手改其中的版本。
 
@@ -40,6 +40,6 @@
 
 ## Windows 图标
 
-旧版打包生成的图标存在透明边缘缩放问题。本项目通过构建脚本把从原图生成的 17 个 ICO 帧直接写入程序资源。2026-12-18 复核 nsh 0.10.1：`set_icon` 对自带资源图标的程序仍会提前返回，因此保留窗口打开和显示变化时设置独立小图标、大图标的兼容处理。程序、安装器和便携 ZIP 使用同一份 ICO。
+旧版打包生成的图标存在透明边缘缩放问题。本项目通过构建脚本把从原图生成的 17 个 ICO 帧直接写入程序资源。2026-12-27 复核 nsh 0.11.1：`set_icon` 对自带资源图标的程序仍会提前返回，因此保留窗口打开和显示变化时设置独立小图标、大图标的兼容处理。程序、安装器和便携 ZIP 使用同一份 ICO。
 
 `tests/icons/` 在每次打包中检查实际 ICO 和 exe 资源，验证尺寸、原图缩放结果和透明边缘。`tools/test_window_icons.py` 验证实际 Windows 取图及绘制结果；真实窗口 DPI 和模拟资源加载的 DPI 分别记录，不把资源测试称为跨显示器验收。
